@@ -12,7 +12,8 @@ on:
 
 concurrency:
   # 같은 PR에서 리뷰가 겹치면 앞선 것을 멈춘다.
-  group: ai-review-${{ github.event.pull_request.number || github.event.issue.number }}
+  # "@ai re-review"가 아닌 댓글(예: Vercel 봇 댓글)은 실행마다 다른 묶음에 넣어, 진행 중인 리뷰를 멈추지 않게 한다(이슈 #13).
+  group: ai-review-${{ (github.event_name == 'issue_comment' && !contains(github.event.comment.body, '@ai re-review')) && github.run_id || (github.event.pull_request.number || github.event.issue.number) }}
   cancel-in-progress: true
 
 jobs:
