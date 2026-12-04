@@ -1,0 +1,93 @@
+# 실험용(이슈 #9). PR #8의 변경 내용을 여러 모델에 보내 리뷰를 비교한다. 이 파일은 main에 머지하지 않는다.
+name: 리뷰 모델 비교 실험
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+jobs:
+  compare:
+    name: ${{ matrix.label }}
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: kimi-k2.7-code
+            model: moonshotai/kimi-k2.7-code
+            provider: '["moonshotai"]'
+            reasoning: '{"exclude": true}'
+          - label: kimi-k3.1-pro 생각 적게
+            model: moonshotai/kimi-k3.1-pro
+            provider: '["moonshotai/mxfp4"]'
+            reasoning: '{"effort": "low", "exclude": true}'
+          - label: kimi-k3.1-pro 생각 끔
+            model: moonshotai/kimi-k3.1-pro
+            provider: '["moonshotai/mxfp4"]'
+            reasoning: '{"effort": "none"}'
+          - label: claude-haiku-5.5
+            model: anthropic/claude-haiku-5.5
+            provider: '["anthropic"]'
+            reasoning: '{"exclude": true}'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: PR 8 변경 내용 모으기
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          read -r BASE HEAD < <(gh pr view 8 --json baseRefOid,headRefOid -q '.baseRefOid + " " + .headRefOid')
+          git fetch --no-tags origin "$BASE" "$HEAD"
+          git diff "$BASE...$HEAD" -- . ':(exclude)package-lock.json' > full_diff.txt
+          head -c 100000 full_diff.txt > pr_diff.txt
+          gh pr view 8 --json title -q .title > pr_title.txt
+          gh pr view 8 --json body -q .body > pr_body.txt
+
+      - name: 리뷰 받기
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          MODEL: ${{ matrix.model }}
+          PROVIDER: ${{ matrix.provider }}
+          REASONING: ${{ matrix.reasoning }}
+        run: |
+          set -euo pipefail
+          # 요청 문장은 kimi-review.yml과 같다.
+          REQUEST=$(jq -n \
+            --arg model "$MODEL" \
+            --argjson only "$PROVIDER" \
+            --argjson reasoning "$REASONING" \
+            --rawfile title pr_title.txt \
+            --rawfile body pr_body.txt \
+            --rawfile diff pr_diff.txt \
+            '{
+              model: $model,
+              provider: { only: $only },
+              messages: [
+                { role: "system",
+                  content: "당신은 실용적인 코드 리뷰어입니다. 한국어로 간결하게 리뷰하세요.\n이 저장소는 Next.js(App Router), TypeScript, Tailwind CSS, Zod, Vitest로 만든 랜딩페이지와 이벤트 신청 API입니다.\n\n볼 것:\n- 실제로 생길 수 있는 버그와 실행 중 오류\n- 입력값 검사, 상태 코드, 오류 응답이 서로 맞는지\n- 접근성 문제(라벨, 키보드 이동, 대비)\n- Next.js와 React에서 피해야 할 사용법\n\n지킬 것:\n- 지적마다 파일 이름과 줄을 적으세요.\n- 실제로 일어나기 어려운 경우나 지나친 방어 코드는 제안하지 마세요.\n- 문제가 없으면 \"특이사항 없음\"으로 짧게 끝내세요." },
+                { role: "user",
+                  content: ("PR 제목: " + $title + "\n\nPR 설명:\n" + $body + "\n\n바뀐 코드:\n" + $diff) }
+              ],
+              temperature: 0.3,
+              max_tokens: 12000,
+              reasoning: $reasoning
+            }')
+
+          RESPONSE=$(curl -sS https://openrouter.ai/api/v1/chat/completions \
+            -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+            -H "Content-Type: application/json" \
+            -H "X-Title: cheonjimun-event review model test" \
+            -d "$REQUEST")
+
+          echo "===== 결과 요약 ====="
+          echo "$RESPONSE" | jq -c '{provider, model, finish_reason: .choices[0].finish_reason, prompt_tokens: .usage.prompt_tokens, completion_tokens: .usage.completion_tokens, reasoning_tokens: .usage.completion_tokens_details.reasoning_tokens, cost: .usage.cost, error}'
+          echo "===== 리뷰 시작 ====="
+          echo "$RESPONSE" | jq -r '.choices[0].message.content // "(리뷰 없음)"'
+          echo "===== 리뷰 끝 ====="
