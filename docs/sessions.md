@@ -30,8 +30,9 @@
 | `docs/design-visual.md` (색, 글꼴, 간격, 움직임, 화면 시안 링크. 2일차에 새로 만듦) | 디자인 | 바꿀 곳을 디자인 세션에 보낸다 |
 | `docs/plan.md` | 기획 | 끝낸 단계는 기획 세션에 알린다 |
 | `docs/sessions.md`, `docs/conventions.md` | 기획 | |
-| `app/`, 화면 컴포넌트 | 프론트엔드 | |
+| `app/` 중 `app/api/`를 뺀 전부, 화면 컴포넌트 | 프론트엔드 | |
 | `lib/applications/`, `app/api/` | 백엔드 | |
+| 테스트 파일 | 테스트할 코드를 맡은 세션 | 신청 폼 동작 테스트는 프론트엔드, 입력값 규칙과 신청 규칙과 API 테스트는 백엔드. 파일은 지금처럼 `tests/` 폴더에 둔다(지금 있는 `tests/setup-check.test.ts`) |
 
 - `README.md`는 4일차에 기획 세션이 쓴다.
 - 이 표에 없는 파일을 고쳐야 하면 사용자에게 먼저 묻는다.
