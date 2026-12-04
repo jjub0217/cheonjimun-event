@@ -57,6 +57,11 @@ jobs:
           head -c 100000 full_diff.txt > pr_diff.txt
           FULL=$(wc -c < full_diff.txt)
           echo "보낼 변경 내용: $(wc -c < pr_diff.txt) / 전체 $FULL 바이트"
+          if [ "$FULL" -eq 0 ]; then
+            echo "package-lock.json 말고는 바뀐 내용이 없어 리뷰하지 않습니다."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           if [ "$FULL" -gt 100000 ]; then
             echo "truncated=전체 ${FULL}바이트 중 앞 100000바이트만 보냈습니다. 뒷부분은 리뷰하지 않았습니다." >> "$GITHUB_OUTPUT"
           fi
