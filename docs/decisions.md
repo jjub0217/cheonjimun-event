@@ -407,7 +407,7 @@ README에는 결정마다 한두 줄만 옮긴다.
 - **근거와 출처**
   - 이 세션은 맥미니의 Claude Code에서 돌고, 데스크탑 앱은 리모트 컨트롤로 그 세션을 보여 주는 화면이다(사용자 설명, 12-04). Claude는 처음에 데스크탑 앱 대화 세션으로 잘못 알고 추천했다.
   - Claude Code 세션 목록 조회(`ListAgents`)에 이 컴퓨터의 다른 Claude Code 세션과 데스크탑 앱 세션이 보이고, 세션 간 메시지 도구가 있다(12-04 확인). 같은 컴퓨터의 세션끼리는 메시지가 전달됐는지 알림이 온다(도구 안내).
-  - 따로 있던 Claude Design(claude.ai/design)은 2026-12-14에 닫히고 Claude 안의 디자인 아티팩트로 옮겨졌다(도구 안내). Claude Code에서도 이 계정의 디자인 아티팩트를 만들 수 있다(디자인 안내를 불러와 확인, 12-04).
+  - 따로 있던 Claude Design 사이트(claude.ai/design)는 2026-12-14까지 닫힐 예정이고, 그 기능은 이미 Claude 안의 디자인 아티팩트로 옮겨졌다(Claude Code 도구 안내, 12-04 기준). Claude Code에서도 이 계정의 디자인 아티팩트를 만들 수 있다(디자인 안내를 불러와 확인, 12-04).
   - worktree 네 개(`wt-planning`, `wt-design`, `wt-frontend`, `wt-backend`)를 만들고 폴더마다 `npm ci`로 설치했다(12-04, 각 447개, 5초). 설치 폴더 541MB씩, 남은 디스크 17GB. git 2.54.0.
   - 커밋 메시지 검사(husky)는 저장소 설정 `core.hooksPath=.husky/_`를 네 폴더가 함께 쓴다(`git config`로 확인). 이 결정의 커밋을 `wt-planning`에서 만들어 검사가 도는지 확인했다.
 - **버린 것과 이유**
