@@ -24,12 +24,14 @@
 
 ## 3일차 12-06(일): 폼, API, 테스트
 
+> 테스트를 먼저 쓰고(`test:` 커밋) 실패를 본 뒤 구현한다(`feat:` 커밋). D24
+
 - [ ] 3-1. `lib/applications/event.ts`: 회차, 정원, 신청 기간
-- [ ] 3-2. `lib/applications/schema.ts` + 테스트
+- [ ] 3-2. `lib/applications/schema.ts`: 테스트 먼저, 그다음 구현
 - [ ] 3-3. `lib/applications/repository.ts`: 저장소 약속과 메모리 구현
-- [ ] 3-4. `lib/applications/service.ts` + 테스트(기간, 중복, 정원)
-- [ ] 3-5. `app/api/applications/route.ts` + 테스트(상태 코드와 응답 형식 전부)
-- [ ] 3-6. 신청 폼 화면: 칸별 오류 표시, 보내는 중 상태, 성공 화면, 서버 오류 안내
+- [ ] 3-4. `lib/applications/service.ts`: 테스트 먼저(기간, 중복, 정원), 그다음 구현
+- [ ] 3-5. `app/api/applications/route.ts`: 테스트 먼저(상태 코드와 응답 형식 전부), 그다음 구현
+- [ ] 3-6. 신청 폼 화면: jsdom과 React Testing Library 설치(공식 문서 확인), 동작 테스트 먼저(칸별 오류 표시, 보내는 중 상태, 성공 화면, 서버 오류 안내), 그다음 구현
 - [ ] 3-7. 배포 주소에서 실제로 신청해 보고 curl로 오류 응답 확인
 
 ## 4일차 12-07(월): 다듬기와 README
