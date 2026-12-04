@@ -9,9 +9,9 @@
 - [x] 1-2. `package.json`에 `typecheck`(`next typegen && tsc --noEmit`), `test`(`vitest run`) 명령 추가. `LayoutProps` 같은 타입은 Next.js가 만들어 주므로 `tsc` 전에 `next typegen`을 먼저 돌린다
 - [x] 1-3. Vitest 설치와 설정, 첫 테스트 하나(검사 흐름이 도는지 확인용)
 - [x] 1-4. `.github/workflows/ci.yml`: Node 24, `npm ci` 뒤 lint, 타입 검사, 테스트, 빌드. 작업 이름 `ci`
-- [ ] 1-5. 첫 커밋을 `main`에 올리고 공개 저장소 `cheonjimun-event` 생성. 깃허브에서 검사 통과 확인
-- [ ] 1-6. (사용자) Vercel에서 저장소 가져오기. 첫 배포 주소 확인
-- [ ] 1-7. Vercel Deployment Checks에 `ci` 연결. 일부러 실패하는 PR로 막히는지 확인한 뒤 PR 닫기
+- [x] 1-5. 첫 커밋을 `main`에 올리고 공개 저장소 `cheonjimun-event` 생성. 깃허브에서 검사 통과 확인
+- [x] 1-6. (사용자) Vercel에서 저장소 가져오기. 배포 주소 https://cheonjimun-event-three.vercel.app (기본 이름 cheonjimun-event.vercel.app은 이미 다른 사람이 쓰고 있어 뒤에 -three가 붙음)
+- [ ] 1-7. Vercel Deployment Checks에 `ci` 연결(12-04 연결 완료, "Show All Checks"를 켜야 목록에 보임). 다음 PR을 머지할 때 Vercel 운영 배포가 `ci` 통과 전까지 운영 주소에 연결되지 않고 기다리는지 확인(공식 문서가 이 기능을 운영 배포 기준으로만 설명해서, 실패하는 PR의 미리보기 배포로는 확인할 수 없을 가능성이 큼. 실패 코드를 main에 넣어 확인하는 방법은 운영 주소를 깨뜨릴 수 있어 쓰지 않음)
 
 ## 2일차 12-05(토): 화면
 
