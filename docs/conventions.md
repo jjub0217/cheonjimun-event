@@ -43,6 +43,7 @@
 - 타입: feat, fix, refactor, docs, chore, test, style
 - 자세한 설명이 필요하면 한 줄 띄우고 `-`로 시작하는 줄로 적는다.
 - 커밋 전에 `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`를 통과시킨다. CI가 같은 검사를 다시 돌린다.
+- 예외: 테스트를 먼저 쓰는 `test:` 커밋은 `npm test`만 실패해도 된다(D24). 아직 없는 함수는 "아직 구현 안 함" 오류를 내는 빈 함수로 두어 lint, 타입 검사, 빌드는 통과시킨다. push는 뒤따르는 `feat:` 커밋까지 끝나 테스트가 통과한 뒤에 한다.
 
 ## 4. PR
 
