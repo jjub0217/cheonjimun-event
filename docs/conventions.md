@@ -21,7 +21,7 @@
 
 - 템플릿 다섯 가지 중 하나를 고른다: 기능(feature), 버그(bug), 문서(docs), 리팩터(refactor), 설정과 정리(chore).
 - 제목은 `타입: 요약` 형식이다. 예: `feat: 이벤트 신청 API`
-- 템플릿 없는 빈 이슈는 관리자가 아닌 사람에게 막아 두었다(`config.yml`). 관리자 화면에는 "Blank issue (Maintainers only)"가 남아 있으니 쓰지 않는다.
+- 템플릿 없는 빈 이슈는 관리자가 아닌 사람에게 막아 두었다(`config.yml`). 관리자 화면에는 "Blank issue (Maintainers only)" 버튼이 남아 있지만, 관리자도 빈 이슈는 만들지 않고 템플릿을 고른다.
 
 ## 2. 브랜치
 
