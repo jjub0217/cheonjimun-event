@@ -1,0 +1,33 @@
+name: CI
+
+# main에 들어온 코드와 PR마다 같은 검사를 돌린다.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# 같은 브랜치에 새 커밋이 오면 앞선 검사는 멈춘다(결과는 최신 커밋 기준이면 충분).
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Vercel Deployment Checks가 이 작업 이름(ci)으로 검사 결과를 찾는다. 이름을 바꾸면 Vercel 설정도 바꿔야 한다.
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Test
+        run: npm test
+      - name: Build
+        run: npm run build
