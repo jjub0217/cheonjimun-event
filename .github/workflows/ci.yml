@@ -6,10 +6,12 @@ on:
     branches: [main]
   pull_request:
 
-# 같은 브랜치에 새 커밋이 오면 앞선 검사는 멈춘다(결과는 최신 커밋 기준이면 충분).
+# PR: 같은 PR에 새 커밋이 오면 앞선 검사는 멈춘다(결과는 최신 커밋 기준이면 충분).
+# main: 커밋마다 따로 끝까지 검사한다. Vercel은 머지 커밋마다 운영 배포를 만들고 그 커밋의 ci 결과를 기다리는데,
+#       검사가 취소되면 그 배포가 "Checks Failed"로 남는다(12-04 PR #3, #4를 연달아 머지했을 때 실제로 생김, D21).
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # Vercel Deployment Checks가 이 작업 이름(ci)으로 검사 결과를 찾는다. 이름을 바꾸면 Vercel 설정도 바꿔야 한다.

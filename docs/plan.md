@@ -11,7 +11,7 @@
 - [x] 1-4. `.github/workflows/ci.yml`: Node 24, `npm ci` 뒤 lint, 타입 검사, 테스트, 빌드. 작업 이름 `ci`
 - [x] 1-5. 첫 커밋을 `main`에 올리고 공개 저장소 `cheonjimun-event` 생성. 깃허브에서 검사 통과 확인
 - [x] 1-6. (사용자) Vercel에서 저장소 가져오기. 배포 주소 https://cheonjimun-event-three.vercel.app (기본 이름 cheonjimun-event.vercel.app은 이미 다른 사람이 쓰고 있어 뒤에 -three가 붙음)
-- [ ] 1-7. Vercel Deployment Checks에 `ci` 연결(12-04 연결 완료, "Show All Checks"를 켜야 목록에 보임). 다음 PR을 머지할 때 Vercel 운영 배포가 `ci` 통과 전까지 운영 주소에 연결되지 않고 기다리는지 확인(공식 문서가 이 기능을 운영 배포 기준으로만 설명해서, 실패하는 PR의 미리보기 배포로는 확인할 수 없을 가능성이 큼. 실패 코드를 main에 넣어 확인하는 방법은 운영 주소를 깨뜨릴 수 있어 쓰지 않음)
+- [x] 1-7. Vercel Deployment Checks에 `ci` 연결(12-04, "Show All Checks"를 켜야 목록에 보임). 확인함: 12-04 PR #3, #4를 연달아 머지했을 때 `ci`가 취소된 #3 머지 배포는 "Checks Failed"로 운영 주소에 연결되지 않았고, `ci`가 통과한 #4 머지 배포가 운영 주소에 연결됐다. 앞 머지의 검사가 취소된 원인은 CI 설정이라 D21에서 고침
 
 ## 2일차 12-05(토): 화면
 
