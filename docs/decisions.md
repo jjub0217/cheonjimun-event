@@ -232,3 +232,30 @@ README에는 결정마다 한두 줄만 옮긴다.
   - 깃허브에서만: push한 뒤에야 알게 되어 커밋을 다시 고쳐야 한다.
   - "무엇이 바뀌었나": 이 저장소 검사는 한 번에 30초 안팎이고 공개 저장소라 비용도 없다. 검사를 건너뛰었을 때 Vercel Deployment Checks가 어떻게 받아들이는지 확인하지 않았고, 배포가 막힐 위험을 질 만큼 아낄 시간이 없다.
   - `subject-case` 유지: 내용이 한국어라 대소문자 규칙이 맞지 않고, `API`, `README`, `Zod`처럼 대문자로 시작하는 내용이 자주 나온다.
+
+## D20. PR 코드 리뷰: OpenRouter로 Kimi를 부르되 Moonshot AI 서버로만 보냄 (12-04, 사용자 결정)
+
+- **무엇을**: PR이 열리면 GitHub Actions의 `Kimi 리뷰` 작업이 바뀐 코드를 Kimi에게 보내고, 받은 리뷰를 PR 댓글로 단다. 요청은 OpenRouter(여러 AI 회사의 모델을 열쇠 하나로 부를 수 있게 이어 주는 서비스)를 거치고, `provider.only: ["moonshotai"]`로 Kimi를 만든 Moonshot AI의 서버에서만 답하게 고정한다. 모델은 `moonshotai/kimi-k2.7-code`다. 이 작업은 배포 판단(`ci`)과 따로 돌아서, 실패해도 머지와 배포를 막지 않는다.
+- **기준**: 혼자 하는 과제에서 사람 대신 한 번 더 코드를 봐 줄 것. 비용 상한이 분명할 것. 공개 저장소에서 다른 사람이 열쇠를 쓸 수 없을 것.
+- **후보**
+  - Moonshot AI에 직접 연결
+  - OpenRouter, 응답 회사는 OpenRouter가 고름(Cuddle Market 방식)
+  - OpenRouter, Moonshot AI로 고정
+- **근거와 출처**
+  - OpenRouter 공개 API(`/api/v1/models`, 12-04 조회): Cuddle Market이 쓰던 `moonshotai/kimi-k2-0905`는 목록에 없다. 지금 있는 Kimi 중 코드 전용 모델이 `kimi-k2.7-code`다.
+  - 같은 API의 회사별 목록(`/endpoints`, 12-04 조회): `kimi-k2.7-code`를 6곳이 제공하고, 그중 4곳은 모델을 줄여 돌린다(int4, fp8). Moonshot AI 요금은 입력 100만 토큰당 0.95달러, 출력 100만 토큰당 4달러다.
+  - OpenRouter 문서 Provider Routing(12-04 읽음): `only`에 적은 회사로만 보낸다. 회사 이름만 적으면 그 회사의 모든 종류에 맞는다. 그래서 Moonshot AI의 고속 종류(`moonshotai/highspeed`, 요금 두 배)로 갈 수도 있다(확인 전, 작업 기록의 `provider`로 확인).
+  - 같은 모델 정보: 이 모델은 생각하는 단계(reasoning)를 끌 수 없고, 생각에 쓴 토큰도 출력 요금으로 낸다. 생각에 토큰을 다 쓰면 답이 비어 오므로 `max_tokens`를 12000으로 넉넉히 잡았다(OpenRouter 문서 Reasoning Tokens, 12-04 읽음).
+  - Cuddle Market 기록(`gh run list`, 12-04): 최근 500번 중 리뷰 성공 274번, 열쇠 사용액 6.39달러. 한 번에 약 2센트였다. 다만 생각 단계가 없는 예전 모델 기준이다.
+  - 비용 상한: 이 저장소 전용 OpenRouter 열쇠를 새로 만들고 전체 한도 2달러, 만료 30일(2027-01-03)로 걸었다(사용자가 설정, 12-04). 저장소 비밀 `OPENROUTER_API_KEY`로 등록한 것을 `gh secret list`로 확인했다.
+- **Cuddle Market에서 바꾼 것**
+  - 새 커밋을 push할 때마다 리뷰하지 않는다. PR이 열릴 때(초안이 아닐 때)만 리뷰하고, 다시 받고 싶으면 댓글에 `@kimi re-review`를 적는다. 한도 2달러 안에서 쓰려고.
+  - `@kimi re-review` 댓글은 저장소 주인과 협업자 것만 받는다. 공개 저장소라 아무나 댓글로 열쇠를 쓰게 할 수 있었다.
+  - 다른 사람 저장소(fork)에서 온 PR과 초안 PR은 건너뛴다.
+  - `package-lock.json` 변경은 보내지 않는다. 길기만 하고 리뷰할 내용이 없다.
+  - 리뷰를 못 받으면 "리뷰 생성에 실패했습니다" 댓글을 다는 대신 작업을 실패로 끝낸다. 실패 이유는 작업 기록에 남는다.
+  - 댓글 끝에 실제로 응답한 회사를 적는다. Cuddle Market은 모델이 `kimi-k2-0905`인데 댓글에는 `kimi-k2.5`라고 적혀 있었다.
+- **버린 것과 이유**
+  - Moonshot AI 직접 연결: 이미 쓰던 OpenRouter 계정과 충전금을 그대로 쓸 수 있어서, Moonshot AI에 새로 가입하고 충전할 필요가 없다. 대신 충전할 때 OpenRouter 수수료가 붙는다.
+  - OpenRouter가 회사를 고르게 둠: 모델을 줄여 돌리는 곳으로 가면 리뷰 품질이 달라질 수 있고, 어느 곳이 답했는지 PR마다 달라진다.
+  - 더 큰 모델(`kimi-k3`, `kimi-k3.1-pro`): Moonshot AI 요금이 2~4배라 한도 2달러로는 리뷰 횟수가 크게 줄어든다.
