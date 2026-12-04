@@ -1,0 +1,3 @@
+# 커밋할 때 메시지가 규칙(commitlint.config.mjs)에 맞는지 본다.
+# 급할 때 건너뛰려면 git commit --no-verify. 다만 PR에서 CI가 다시 본다.
+npx --no -- commitlint --edit "$1"
