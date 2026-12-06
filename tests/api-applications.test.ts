@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SESSION_CAPACITY } from "@/lib/applications/event";
+import { REPOSITORY_GLOBAL_KEY } from "@/lib/applications/repository";
 
 // 실제 route.ts의 POST에 실제 Request를 만들어 넣고, 상태 코드와 응답 형식을 확인한다(design.md 7장).
 // 오류 문구 글자는 확인하지 않는다. code와 틀린 칸 이름만 확인한다(12-06 사용자 결정).
@@ -19,8 +20,10 @@ const valid = {
 type PostHandler = (request: Request) => Promise<Response>;
 let POST: PostHandler;
 
-// 테스트마다 모듈을 새로 불러 메모리 저장소를 비운다
+// 테스트마다 저장소를 지우고 모듈을 새로 불러 빈 저장소로 시작한다.
+// 저장소는 globalThis에 있어서 모듈을 새로 부르는 것만으로는 비워지지 않는다(repository.ts).
 beforeEach(async () => {
+  Reflect.deleteProperty(globalThis, REPOSITORY_GLOBAL_KEY);
   vi.resetModules();
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(OPEN_TIME);

@@ -37,7 +37,12 @@ export function createMemoryRepository(): ApplicationRepository {
 }
 
 // 서버가 켜져 있는 동안 함께 쓰는 저장소. 서버가 다시 시작되면 비워진다(D5).
-export const applicationRepository = createMemoryRepository();
-
-// 테스트가 저장소를 비울 때 쓰는 이름. 아직 구현 안 함.
+//
+// 모듈 안 변수가 아니라 globalThis에 둔다. Next.js는 페이지와 API를 따로 묶어서 같은 서버 안에서도
+// 이 파일이 두 번 불릴 수 있고, 그러면 저장소가 둘로 나뉜다. 12-06에 직접 빌드해 확인했다:
+// API로 신청해 201을 받은 뒤에도 페이지가 센 남은 자리는 30 그대로였다.
+// globalThis는 서버 하나에 하나뿐이라 둘이 같은 목록을 본다. 서버가 여러 대로 뜨는 경우는 막지 못한다(D5).
 export const REPOSITORY_GLOBAL_KEY = "__cheonjimunApplicationRepository";
+
+const store = globalThis as typeof globalThis & { [REPOSITORY_GLOBAL_KEY]?: ApplicationRepository };
+export const applicationRepository = (store[REPOSITORY_GLOBAL_KEY] ??= createMemoryRepository());

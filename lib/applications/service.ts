@@ -4,6 +4,8 @@ import { applicationRepository, type Application, type ApplicationRepository } f
 import type { ApplicationInput } from "./schema";
 
 // 신청 규칙. HTTP를 모른다. 지금 시각과 저장소를 밖에서 받아 테스트에서 바꿔 끼울 수 있게 한다(design.md 6장).
+// 서버 전용이다. API와 서버 컴포넌트(D27, D31)에서만 불러야 한다. 브라우저에서 도는 컴포넌트가 부르면
+// 서버 저장소가 아니라 브라우저 안의 빈 목록을 보게 된다. 화면 검사는 schema.ts만 불러 쓴다.
 
 export type PeriodStatus = "notStarted" | "open" | "closed";
 
