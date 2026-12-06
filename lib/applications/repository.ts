@@ -22,6 +22,8 @@ export type Application = {
 export interface ApplicationRepository {
   add(application: Application): void;
   list(): readonly Application[];
+  // 같은 id의 신청을 새 값으로 바꿔 저장한다. 취소 표시를 적을 때 쓴다(D35).
+  update(application: Application): void;
 }
 
 export function createMemoryRepository(): ApplicationRepository {
@@ -32,6 +34,11 @@ export function createMemoryRepository(): ApplicationRepository {
     },
     list() {
       return applications;
+    },
+    update(application) {
+      const index = applications.findIndex((saved) => saved.id === application.id);
+      if (index === -1) throw new Error(`저장되지 않은 신청이다: ${application.id}`);
+      applications[index] = application;
     },
   };
 }

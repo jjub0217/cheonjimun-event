@@ -52,3 +52,28 @@ export function parseWith<T>(schema: z.ZodType<T>, input: unknown): ParseResult<
 export function parseApplicationInput(input: unknown): ParseResult<ApplicationInput> {
   return parseWith(applicationSchema, input);
 }
+
+// 취소 입력값 규칙(design.md 4장, 5장).
+// 신청 번호는 "app_" 뒤에 UUID가 붙은 모양이다. 앞뒤 공백을 먼저 제거하고 형식을 본다.
+// 대소문자는 바꾸지 않는다. 저장된 번호와 글자 그대로 비교한다.
+// 칸별 문구는 docs/design-landing.md 3장 "취소 오류 문구" 표 그대로다(D44). 이메일 칸 문구는 신청과 같다.
+// 앞의 "app_"은 소문자 그대로만 받는다(design.md 4장 "app_으로 시작"). 뒤의 UUID는 대소문자를 가리지 않는 UUID 형식대로 받고,
+// 찾을 때 저장된 번호와 글자 그대로 비교한다. 그래서 대문자가 섞인 UUID는 형식은 통과하고 404가 된다.
+const APPLICATION_ID_PATTERN = /^app_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+
+export const cancelSchema = z.object({
+  applicationId: z
+    .string({ error: "신청 번호를 적어 주세요." })
+    .trim()
+    .min(1, { error: "신청 번호를 적어 주세요." })
+    .regex(APPLICATION_ID_PATTERN, {
+      error: "신청 번호 형식이 올바르지 않아요. 신청 완료 화면에 나온 번호를 그대로 적어 주세요.",
+    }),
+  email: emailSchema,
+});
+
+export type CancelInput = z.output<typeof cancelSchema>;
+
+export function parseCancelInput(input: unknown): ParseResult<CancelInput> {
+  return parseWith(cancelSchema, input);
+}
