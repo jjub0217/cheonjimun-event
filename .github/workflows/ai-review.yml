@@ -78,13 +78,19 @@ jobs:
           BUDGET=50000
           while IFS= read -r f; do
             [ -f "$f" ] || continue
-            case "$f" in
-              *.md|*.yml|*.yaml|*.json|*.ts|*.tsx|*.css) ;;
-              *) continue ;;
-            esac
             SZ=$(wc -c < "$f")
+            # 글이 아닌 파일(그림 등)은 전체를 보내도 쓸모가 없다. 다만 보내지 못했다는 것은 반드시 알린다.
+            case "$f" in
+              *.md|*.yml|*.yaml|*.json|*.ts|*.tsx|*.js|*.mjs|*.cjs|*.css|*.txt|*.html|*.sh) TEXTY=yes ;;
+              *.png|*.jpg|*.jpeg|*.gif|*.webp|*.svg|*.ico|*.woff|*.woff2|*.ttf|*.otf|*.pdf) TEXTY=no ;;
+              *) if LC_ALL=C grep -qI . "$f" 2>/dev/null; then TEXTY=yes; else TEXTY=no; fi ;;
+            esac
+            if [ "$TEXTY" = "no" ]; then
+              printf '%s (글 파일이 아니어서 보내지 않음)\n' "$f" >> missing.txt
+              continue
+            fi
             if [ "$SZ" -gt 30000 ] || [ "$SZ" -gt "$BUDGET" ]; then
-              printf '%s (%s바이트)\n' "$f" "$SZ" >> missing.txt
+              printf '%s (%s바이트, 너무 커서 보내지 않음)\n' "$f" "$SZ" >> missing.txt
               continue
             fi
             printf '\n===== 파일 전체: %s =====\n' "$f" >> docs_full.txt
@@ -92,7 +98,7 @@ jobs:
             BUDGET=$((BUDGET - SZ))
           done < <(git diff --name-only --diff-filter=d "$BASE...$HEAD" -- . ':(exclude)package-lock.json')
           if [ -s missing.txt ]; then
-            printf '\n===== 전체 내용을 보내지 못한 파일(너무 커서) =====\n' >> docs_full.txt
+            printf '\n===== 전체 내용을 보내지 못한 파일 =====\n이 파일들에 대해서는 "없다"고 단정하지 말고 "이 변경 부분에서는 찾지 못했습니다"로 쓰세요.\n' >> docs_full.txt
             cat missing.txt >> docs_full.txt
           fi
           echo "함께 보낼 파일 전체 내용: $(wc -c < docs_full.txt) 바이트"
