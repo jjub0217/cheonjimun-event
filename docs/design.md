@@ -149,7 +149,7 @@ lib/applications/
 ```
 
 - 회차마다 남은 자리를 세는 함수도 `service.ts`에 둔다. 페이지를 그리는 서버 코드가 이 함수를 불러 화면에 넣는다(D27).
-- 남은 자리와 지금 시각을 읽는 부분은 `<Suspense>`로 감싼 서버 컴포넌트에 두고, 값을 읽기 전에 `next/server`의 `connection()`을 기다린다(D31). 이 프로젝트는 `next.config.ts`에 `cacheComponents: true`가 켜져 있어서 페이지가 기본으로 빌드 때 미리 만들어진다. 그대로 두면 자리 수와 마감 여부가 빌드 시점 값으로 굳는다.
+- 남은 자리와 지금 시각을 읽는 부분은 `<Suspense>`로 감싼 서버 컴포넌트에 두고, 값을 읽기 전에 `next/server`의 `connection()`을 기다린다(D31). 이 프로젝트는 `next.config.ts`에 `cacheComponents: true`가 켜져 있어서 페이지가 기본으로 빌드 때 미리 만들어진다. 장치를 빼먹으면 두 값이 서로 다르게 틀어진다. 마감 판정(`new Date()`)은 빌드가 멈추고, 남은 자리는 빌드가 멈추지 않고 값이 조용히 굳는다. 둘 다 12-06에 직접 재서 확인했다(D31).
 
 ```tsx
 // app/page.tsx 안의 모양
