@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseApplicationInput } from "@/lib/applications/schema";
+import { parseApplicationInput, parseCancelInput } from "@/lib/applications/schema";
 
 // 오류 문구 글자는 확인하지 않는다. 문구는 랜딩 기획 세션이 따로 정한다(12-06 사용자 결정).
 // 대신 "어느 칸이 틀렸는지"(fields의 키)만 확인한다.
@@ -129,5 +129,67 @@ describe("신청 입력값 규칙", () => {
     ["글자", "hello"],
   ])("본문이 객체가 아니면(%s) 실패한다", (_, input) => {
     expect(parseApplicationInput(input).ok).toBe(false);
+  });
+});
+
+describe("취소 입력값 규칙", () => {
+  const applicationId = "app_0b9c1f42-7a3e-4d58-9f61-2c8ab5e4d017";
+  const validCancel = { applicationId, email: "student@example.com" };
+
+  function failedCancelFields(input: unknown): string[] {
+    const result = parseCancelInput(input);
+    if (result.ok) return [];
+    return Object.keys(result.fields).sort();
+  }
+
+  it("올바른 입력을 통과시킨다", () => {
+    expect(parseCancelInput(validCancel)).toEqual({ ok: true, data: validCancel });
+  });
+
+  it("신청 번호와 이메일 둘 다 앞뒤 공백을 먼저 제거한다(design.md 4장)", () => {
+    const result = parseCancelInput({ applicationId: `  ${applicationId}\n`, email: " Student@Example.COM " });
+    expect(result).toEqual({ ok: true, data: validCancel });
+  });
+
+  it("신청 번호의 대소문자는 바꾸지 않는다(design.md 5장)", () => {
+    const upper = applicationId.toUpperCase().replace("APP_", "app_");
+    const result = parseCancelInput({ ...validCancel, applicationId: upper });
+    expect(result.ok && result.data.applicationId).toBe(upper);
+  });
+
+  it.each([
+    ["빈칸", ""],
+    ["공백만", "   "],
+    ["app_ 없음", "0b9c1f42-7a3e-4d58-9f61-2c8ab5e4d017"],
+    ["다른 접두어", "apx_0b9c1f42-7a3e-4d58-9f61-2c8ab5e4d017"],
+    ["UUID가 아님", "app_hello"],
+    ["UUID 한 글자 모자람", "app_0b9c1f42-7a3e-4d58-9f61-2c8ab5e4d01"],
+    ["글자가 아님", 123],
+    ["없음", undefined],
+  ])("신청 번호가 %s이면 applicationId 칸 오류", (_, value) => {
+    expect(failedCancelFields({ ...validCancel, applicationId: value })).toEqual(["applicationId"]);
+  });
+
+  it.each([
+    ["빈칸", ""],
+    ["형식이 아님", "student"],
+    ["없음", undefined],
+  ])("이메일이 %s이면 email 칸 오류", (_, email) => {
+    expect(failedCancelFields({ ...validCancel, email })).toEqual(["email"]);
+  });
+
+  it("둘 다 틀리면 둘 다 알려 준다", () => {
+    expect(failedCancelFields({})).toEqual(["applicationId", "email"]);
+  });
+
+  it("설계에 없는 칸은 버린다", () => {
+    expect(parseCancelInput({ ...validCancel, name: "김천지" })).toEqual({ ok: true, data: validCancel });
+  });
+
+  it.each([
+    ["null", null],
+    ["배열", [validCancel]],
+  ])("본문이 객체가 아니면(%s) 실패한다", (_, input) => {
+    expect(parseCancelInput(input).ok).toBe(false);
   });
 });

@@ -52,3 +52,11 @@ export function parseWith<T>(schema: z.ZodType<T>, input: unknown): ParseResult<
 export function parseApplicationInput(input: unknown): ParseResult<ApplicationInput> {
   return parseWith(applicationSchema, input);
 }
+
+export type CancelInput = { applicationId: string; email: string };
+
+// 취소 입력값 규칙. 아직 구현 안 함.
+export function parseCancelInput(input: unknown): ParseResult<CancelInput> {
+  void input;
+  throw new Error("아직 구현 안 함");
+}
