@@ -14,7 +14,7 @@ export type ErrorCode =
 
 // 응답 전체에 붙는 문구다. 칸별 문구는 schema.ts에 있다.
 // 문구는 docs/design-landing.md 3장 "6구역 오류 문구" 표 그대로다(D44). 바꿀 때는 그 표를 먼저 고친다.
-// 테스트는 문구 글자를 확인하지 않는다(D43).
+// 테스트는 문구 글자를 확인하지 않는다(D43). 다만 APPLICATION_CLOSED 문구의 날짜가 event.ts 설정에서 오는지는 확인한다(tests/event.test.ts).
 const MESSAGES: Record<ErrorCode, string> = {
   INVALID_JSON: "신청 내용을 보내지 못했어요. 페이지를 새로 고친 뒤 다시 신청해 주세요.",
   VALIDATION_FAILED: "적은 내용을 다시 확인해 주세요.",
