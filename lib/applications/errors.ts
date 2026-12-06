@@ -22,6 +22,8 @@ const MESSAGES: Record<ErrorCode, string> = {
   INTERNAL_ERROR: "잠시 후 다시 시도해 주세요.",
 };
 
+// fields는 가리킬 칸이 있을 때만 싣는다. 본문이 객체가 아니면(null, 배열) 틀린 칸이 없어서 빈 fields 대신 message만 보낸다.
 export function errorResponse(status: number, code: ErrorCode, fields?: FieldErrors): Response {
-  return Response.json({ error: { code, message: MESSAGES[code], ...(fields && { fields }) } }, { status });
+  const hasFields = fields !== undefined && Object.keys(fields).length > 0;
+  return Response.json({ error: { code, message: MESSAGES[code], ...(hasFields && { fields }) } }, { status });
 }

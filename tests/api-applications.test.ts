@@ -97,8 +97,18 @@ describe("POST /api/applications", () => {
       expect(Object.keys(error.fields)).toEqual(["sessionId"]);
     });
 
-    it("JSON이지만 객체가 아니면 VALIDATION_FAILED", async () => {
-      await expectError(await post(null), 400, "VALIDATION_FAILED");
+    it.each([
+      ["null", null],
+      ["배열", [valid]],
+    ])("JSON이지만 객체가 아니면(%s) fields 없이 VALIDATION_FAILED", async (_, body) => {
+      const error = await expectError(await post(body), 400, "VALIDATION_FAILED");
+      // 틀린 칸을 가리킬 수 없으므로 빈 fields를 보내지 않고 message만 보낸다
+      expect(error).not.toHaveProperty("fields");
+    });
+
+    it("신청 기간이 지났어도 입력값이 틀리면 400이 먼저 나간다(design.md 5장 처리 순서)", async () => {
+      vi.setSystemTime(kst("2027-01-07T00:00:00"));
+      await expectError(await post({ ...valid, email: "bad" }), 400, "VALIDATION_FAILED");
     });
   });
 
