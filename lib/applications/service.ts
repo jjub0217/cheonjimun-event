@@ -13,7 +13,9 @@ export type ApplyErrorCode = "APPLICATION_CLOSED" | "DUPLICATE_APPLICATION" | "S
 export type ApplyResult = { ok: true; application: Application } | { ok: false; code: ApplyErrorCode };
 
 export type CancelErrorCode = "APPLICATION_CLOSED" | "APPLICATION_NOT_FOUND" | "ALREADY_CANCELLED";
-export type CancelResult = { ok: true; application: Application } | { ok: false; code: CancelErrorCode };
+// 취소에 성공한 신청은 cancelledAt이 늘 있다
+export type CancelledApplication = Application & { cancelledAt: Date };
+export type CancelResult = { ok: true; application: CancelledApplication } | { ok: false; code: CancelErrorCode };
 
 export type ServiceDeps = {
   repository: ApplicationRepository;
@@ -80,7 +82,7 @@ export function createApplicationService({ repository, now }: ServiceDeps) {
       if (found.cancelledAt !== null) return { ok: false, code: "ALREADY_CANCELLED" };
 
       // 지우지 않고 취소 시각만 적는다. 그래야 다음 요청에서 "이미 취소됨"과 "없음"을 구분할 수 있다(D35).
-      const cancelled: Application = { ...found, cancelledAt };
+      const cancelled: CancelledApplication = { ...found, cancelledAt };
       repository.update(cancelled);
       return { ok: true, application: cancelled };
     },
