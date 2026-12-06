@@ -1,3 +1,4 @@
+import { APPLICATION_PERIOD, formatKoreanDate } from "./event";
 import type { FieldErrors } from "./schema";
 
 // API 오류 응답. 형식은 모두 { error: { code, message, fields? } }다(design.md 5장).
@@ -19,7 +20,8 @@ const MESSAGES: Record<ErrorCode, string> = {
   VALIDATION_FAILED: "적은 내용을 다시 확인해 주세요.",
   DUPLICATE_APPLICATION: "이 이메일로 이미 신청했어요. 이메일 하나로 한 번만 신청할 수 있어요.",
   SESSION_FULL: "고른 회차의 자리가 방금 다 찼어요. 다른 회차를 골라 주세요.",
-  APPLICATION_CLOSED: "지금은 신청을 받지 않아요. 신청 기간은 2026년 12월 1일부터 2027년 1월 6일까지예요.",
+  // 날짜는 event.ts의 신청 기간에서 만든다. 기간을 바꾸면 문구도 함께 바뀐다.
+  APPLICATION_CLOSED: `지금은 신청을 받지 않아요. 신청 기간은 ${formatKoreanDate(APPLICATION_PERIOD.start)}부터 ${formatKoreanDate(APPLICATION_PERIOD.end)}까지예요.`,
   INTERNAL_ERROR: "신청을 처리하지 못했어요. 잠시 뒤 다시 신청해 주세요.",
 };
 
