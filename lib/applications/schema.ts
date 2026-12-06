@@ -2,8 +2,8 @@ import { z } from "zod";
 import { SESSION_IDS } from "./event";
 
 // 신청 입력값 규칙. 화면 검사와 서버 검사가 함께 쓴다(D3, design.md 4장).
-// 칸별 오류 문구는 "이메일 형식이 올바르지 않아요."만 design.md 5장에 정해져 있고 나머지는 임시다.
-// 랜딩 기획 세션이 다듬어 정하면 바꾼다(12-06 사용자 결정). 응답 전체에 붙는 문구는 errors.ts에 있다.
+// 칸별 오류 문구는 docs/design-landing.md 3장 "6구역 오류 문구" 표 그대로다(D44). 바꿀 때는 그 표를 먼저 고친다.
+// 응답 전체에 붙는 문구는 errors.ts에 있다. 테스트는 문구 글자를 확인하지 않는다(D43).
 
 export const GRADES = ["high1", "high2", "high3"] as const;
 export type Grade = (typeof GRADES)[number];
@@ -25,8 +25,8 @@ export const applicationSchema = z.object({
   email: emailSchema,
   grade: z.enum(GRADES, { error: "학년을 골라 주세요." }),
   sessionId: z.enum(SESSION_IDS, { error: "진단 회차를 골라 주세요." }),
-  agreedToPrivacy: z.literal(true, { error: "개인정보 수집, 이용에 동의해 주세요." }),
-  agreedToMarketing: z.boolean({ error: "광고 메일 수신 동의 값이 올바르지 않아요." }).default(false),
+  agreedToPrivacy: z.literal(true, { error: "개인정보 수집·이용에 동의해야 신청할 수 있어요." }),
+  agreedToMarketing: z.boolean({ error: "혜택과 소식 메일 동의 값이 올바르지 않아요." }).default(false),
 });
 
 export type ApplicationInput = z.output<typeof applicationSchema>;
