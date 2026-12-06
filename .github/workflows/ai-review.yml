@@ -87,7 +87,11 @@ jobs:
             case "$f" in
               *.md|*.yml|*.yaml|*.json|*.ts|*.tsx|*.js|*.mjs|*.cjs|*.css|*.txt|*.html|*.sh) TEXTY=yes ;;
               *.png|*.jpg|*.jpeg|*.gif|*.webp|*.svg|*.ico|*.woff|*.woff2|*.ttf|*.otf|*.pdf) TEXTY=no ;;
-              *) if git show "$HEAD:$f" | LC_ALL=C grep -qI . ; then TEXTY=yes; else TEXTY=no; fi ;;
+              # git grep은 트리의 파일을 바로 읽어 파이프가 없다. 파이프로 하면 64KB가 넘는 파일에서
+              # grep이 먼저 끝나 git show가 SIGPIPE로 죽는다. 이 단계에는 pipefail이 없어 지금은 문제가
+              # 없지만, 누가 바로 아래 단계처럼 set -euo pipefail을 넣으면 글 파일이 글 아닌 파일로
+              # 판정된다. 그 자리를 없애 둔다(이슈 #39, 12-06 AI 리뷰 지적).
+              *) if git grep -qI . "$HEAD" -- "$f"; then TEXTY=yes; else TEXTY=no; fi ;;
             esac
             if [ "$TEXTY" = "no" ]; then
               printf '%s (글 파일이 아니어서 보내지 않음)\n' "$f" >> missing.txt
