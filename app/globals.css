@@ -14,6 +14,9 @@
   --text-*: initial;
   --radius-*: initial;
   --shadow-*: initial;
+  --drop-shadow-*: initial;
+  --inset-shadow-*: initial;
+  --text-shadow-*: initial;
   --font-weight-*: initial;
 
   /* 색 31개(2장). brand-soft, line-field는 "쓰지 않는다"라서 만들지 않는다. */
@@ -128,7 +131,9 @@
     -webkit-font-smoothing: antialiased;
     /* 한국어 낱말이 줄 끝에서 중간에 끊기지 않게 한다. */
     word-break: keep-all;
-    overflow-wrap: anywhere;
+    /* 한 줄보다 긴 낱말(긴 주소 등)만 넘치지 않게 끊는다. anywhere는 칸의 최소 폭까지
+       줄여 flex 칸이 좁아지면서 보통 낱말도 끊길 수 있어 break-word를 쓴다. */
+    overflow-wrap: break-word;
   }
 
   /*
