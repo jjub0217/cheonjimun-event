@@ -193,3 +193,121 @@ describe("409가 함께 걸릴 때는 기간, 중복, 정원 순으로 처음 �
     expect(repository.list()).toHaveLength(1);
   });
 });
+
+describe("취소(3-7, D35)", () => {
+  const CANCEL_TIME = kst("2026-12-21T14:00:00");
+
+  // 신청 하나를 만들고 그 신청을 돌려준다
+  function applied(overrides: Partial<ApplicationInput> = {}) {
+    const result = service().apply({ ...input, ...overrides });
+    if (!result.ok) throw new Error("신청이 성공해야 한다");
+    return result.application;
+  }
+
+  it("성공하면 지우지 않고 취소 시각을 적는다", () => {
+    const application = applied();
+    now = CANCEL_TIME;
+
+    const result = service().cancel({ applicationId: application.id, email: input.email });
+
+    expect(result).toEqual({ ok: true, application: { ...application, cancelledAt: CANCEL_TIME } });
+    expect(repository.list()).toEqual([{ ...application, cancelledAt: CANCEL_TIME }]);
+  });
+
+  it("이메일의 대소문자와 공백이 달라도 같은 사람으로 본다", () => {
+    const application = applied();
+    const result = service().cancel({ applicationId: application.id, email: "  Student@Example.COM " });
+    expect(result.ok).toBe(true);
+  });
+
+  it("없는 번호는 APPLICATION_NOT_FOUND", () => {
+    applied();
+    const result = service().cancel({ applicationId: `app_${crypto.randomUUID()}`, email: input.email });
+    expect(result).toEqual({ ok: false, code: "APPLICATION_NOT_FOUND" });
+  });
+
+  it("번호는 맞고 이메일이 틀리면 없는 번호와 같은 APPLICATION_NOT_FOUND", () => {
+    const application = applied();
+    const result = service().cancel({ applicationId: application.id, email: "other@example.com" });
+    expect(result).toEqual({ ok: false, code: "APPLICATION_NOT_FOUND" });
+    expect(repository.list()[0].cancelledAt).toBeNull();
+  });
+
+  it("번호의 대소문자가 다르면 다른 번호로 본다(design.md 5장)", () => {
+    const application = applied();
+    const result = service().cancel({ applicationId: application.id.toUpperCase().replace("APP_", "app_"), email: input.email });
+    expect(result).toEqual({ ok: false, code: "APPLICATION_NOT_FOUND" });
+  });
+
+  it("이미 취소한 신청은 ALREADY_CANCELLED", () => {
+    const application = applied();
+    service().cancel({ applicationId: application.id, email: input.email });
+    now = CANCEL_TIME;
+
+    const result = service().cancel({ applicationId: application.id, email: input.email });
+
+    expect(result).toEqual({ ok: false, code: "ALREADY_CANCELLED" });
+    expect(repository.list()[0].cancelledAt).toEqual(OPEN_TIME); // 처음 취소한 시각이 그대로다
+  });
+
+  it("이미 취소한 신청이라도 이메일이 틀리면 APPLICATION_NOT_FOUND. 번호가 있다는 것을 알려 주지 않는다", () => {
+    const application = applied();
+    service().cancel({ applicationId: application.id, email: input.email });
+    const result = service().cancel({ applicationId: application.id, email: "other@example.com" });
+    expect(result).toEqual({ ok: false, code: "APPLICATION_NOT_FOUND" });
+  });
+
+  it.each([
+    ["시작 1초 전", "2026-11-30T23:59:59"],
+    ["마감 1초 후", "2027-01-07T00:00:00"],
+  ])("신청 기간 밖(%s)에는 APPLICATION_CLOSED", (_, time) => {
+    const application = applied();
+    now = kst(time);
+    expect(service().cancel({ applicationId: application.id, email: input.email })).toEqual({
+      ok: false,
+      code: "APPLICATION_CLOSED",
+    });
+    expect(repository.list()[0].cancelledAt).toBeNull();
+  });
+
+  it("마감 1초 전에는 취소를 받는다", () => {
+    const application = applied();
+    now = kst("2027-01-06T23:59:58");
+    expect(service().cancel({ applicationId: application.id, email: input.email }).ok).toBe(true);
+  });
+
+  it("신청 기간 밖에는 없는 번호도 APPLICATION_CLOSED. 번호가 있는지 알려 주지 않는다", () => {
+    now = kst("2027-01-07T00:00:00");
+    const result = service().cancel({ applicationId: `app_${crypto.randomUUID()}`, email: input.email });
+    expect(result).toEqual({ ok: false, code: "APPLICATION_CLOSED" });
+  });
+
+  it("취소 뒤 같은 이메일로 다시 신청할 수 있다(회차가 달라도)", () => {
+    const application = applied();
+    service().cancel({ applicationId: application.id, email: input.email });
+
+    const again = service().apply({ ...input, sessionId: "2027-01-16" });
+
+    expect(again.ok).toBe(true);
+    if (again.ok) expect(again.application.id).not.toBe(application.id);
+  });
+
+  it("취소하면 그 회차 남은 자리가 하나 늘어난다", () => {
+    const application = applied();
+    expect(service().countRemainingSeats()["2027-01-09"]).toBe(SESSION_CAPACITY - 1);
+
+    service().cancel({ applicationId: application.id, email: input.email });
+
+    expect(service().countRemainingSeats()["2027-01-09"]).toBe(SESSION_CAPACITY);
+  });
+
+  it("정원이 찬 회차에서 한 명이 취소하면 다른 사람이 그 자리에 신청할 수 있다", () => {
+    const application = applied();
+    fillSession("2027-01-09", SESSION_CAPACITY - 1);
+    expect(service().apply({ ...input, email: "late@example.com" })).toEqual({ ok: false, code: "SESSION_FULL" });
+
+    service().cancel({ applicationId: application.id, email: input.email });
+
+    expect(service().apply({ ...input, email: "late@example.com" }).ok).toBe(true);
+  });
+});

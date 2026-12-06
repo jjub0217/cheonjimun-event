@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { APPLICATION_PERIOD, SESSION_CAPACITY, SESSION_IDS, type SessionId } from "./event";
 import { applicationRepository, type Application, type ApplicationRepository } from "./repository";
-import type { ApplicationInput } from "./schema";
+import type { ApplicationInput, CancelInput } from "./schema";
 
 // 신청 규칙. HTTP를 모른다. 지금 시각과 저장소를 밖에서 받아 테스트에서 바꿔 끼울 수 있게 한다(design.md 6장).
 // 서버 전용이다. API와 서버 컴포넌트(D27, D31)에서만 불러야 한다. 브라우저에서 도는 컴포넌트가 부르면
@@ -11,6 +11,9 @@ export type PeriodStatus = "notStarted" | "open" | "closed";
 
 export type ApplyErrorCode = "APPLICATION_CLOSED" | "DUPLICATE_APPLICATION" | "SESSION_FULL";
 export type ApplyResult = { ok: true; application: Application } | { ok: false; code: ApplyErrorCode };
+
+export type CancelErrorCode = "APPLICATION_CLOSED" | "APPLICATION_NOT_FOUND" | "ALREADY_CANCELLED";
+export type CancelResult = { ok: true; application: Application } | { ok: false; code: CancelErrorCode };
 
 export type ServiceDeps = {
   repository: ApplicationRepository;
@@ -59,6 +62,12 @@ export function createApplicationService({ repository, now }: ServiceDeps) {
       };
       repository.add(application);
       return { ok: true, application };
+    },
+
+    // 아직 구현 안 함
+    cancel(input: CancelInput): CancelResult {
+      void input;
+      throw new Error("아직 구현 안 함");
     },
 
     // 회차마다 남은 자리. 페이지를 그리는 서버 코드가 불러 화면에 넣는다(D27).
