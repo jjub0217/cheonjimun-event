@@ -1,26 +1,162 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * 화면 디자인 기준값. 값과 이름은 docs/design-visual.md를 그대로 옮겼다.
+ * static: 쓰지 않은 값도 CSS 변수로 모두 내보낸다(SVG 등에서 var()로 쓸 수 있게).
+ * 이름은 Tailwind가 알아보는 앞머리(--color-, --text-, --radius-, --shadow-) 뒤에
+ * 문서의 이름을 그대로 붙였다. 예: surface-band → --color-surface-band → bg-surface-band
+ */
+@theme static {
+  /* Tailwind 기본 색, 글꼴, 글자 크기, 굵기, 모서리, 그림자를 지우고 문서에 있는 값만 남긴다.
+     줄 높이(leading-*)와 자간(tracking-*)의 기본값은 남겨 둔다. 문서 값은 글자 크기(text-*)에 함께 들어 있어 따로 쓰지 않는다. */
+  --color-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --drop-shadow-*: initial;
+  --inset-shadow-*: initial;
+  --text-shadow-*: initial;
+  --font-weight-*: initial;
+
+  /* 색 31개(2장). brand-soft, line-field는 "쓰지 않는다"라서 만들지 않는다. */
+  /* 면과 글자 */
+  --color-surface-page: #ffffff;
+  --color-surface-band: #f7f5fd;
+  --color-surface-card: #ffffff;
+  --color-surface-soft: #efebfa;
+  --color-ink: #2a2a36;
+  --color-ink-muted: #6e6e78;
+  --color-ink-on-brand: #ffffff;
+  /* 브랜드 */
+  --color-brand: #7053c7;
+  --color-brand-ink: #56409e;
+  --color-line: #ededf2;
+  --color-line-field-strong: #8e8e98;
+  --color-focus-ring: #56409e;
+  /* 리포트 */
+  --color-read-surface: #eaf5f1;
+  --color-read-ink: #216b55;
+  --color-unread-surface: #fbecf3;
+  --color-unread-ink: #b03a68;
+  --color-unread-line: #f3d7e3;
+  /* 어두운 구역(시선 리포트 구역만) */
+  --color-focus-surface: #212226;
+  --color-focus-surface-raised: #2a2d32;
+  --color-focus-brand: #b5a4e8;
+  --color-focus-ink: #e5e5e7;
+  --color-focus-ink-muted: #b2b3b8;
+  /* 그 밖 */
+  --color-tint-green: #eef8f0;
+  --color-tint-orange: #ffedd5;
+  --color-tint-orange-ink: #99541a;
+  --color-reward: #fedd6a;
+  --color-reward-ink: #5a4300;
+  --color-decor-hill: #eae3fa;
+  --color-mascot-line: #d8cef6;
+  --color-mascot-line-warm: #f0d894;
+  --color-mascot-cheek: #fbd9e7;
+
+  /* 글꼴(3장). 굵기는 400, 500, 700, 900 넷만 쓴다. */
+  --font-sans: "Pretendard Variable", Pretendard, "Noto Sans KR", system-ui, sans-serif;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 700;
+  --font-weight-black: 900;
+
+  /* 글자 크기(3장). 제목 셋은 화면 폭을 따라 clamp로 잇는다. */
+  --text-display-l: clamp(32px, 4.2vw, 50px);
+  --text-display-l--line-height: 1.3;
+  --text-display-l--font-weight: 900;
+  --text-display-l--letter-spacing: -0.02em;
+  --text-display-m: clamp(26px, 2.8vw, 34px);
+  --text-display-m--line-height: 1.4;
+  --text-display-m--font-weight: 900;
+  --text-display-m--letter-spacing: -0.02em;
+  --text-display-s: clamp(22px, 2.2vw, 26px);
+  --text-display-s--line-height: 1.4;
+  --text-display-s--font-weight: 900;
+  --text-display-s--letter-spacing: -0.02em;
+  --text-wordmark: 20px;
+  --text-wordmark--line-height: 1.2;
+  --text-wordmark--font-weight: 900;
+  --text-title-l: 19px;
+  --text-title-l--line-height: 1.5;
+  --text-title-l--font-weight: 700;
+  --text-title-m: 17px;
+  --text-title-m--line-height: 1.5;
+  --text-title-m--font-weight: 700;
+  --text-label: 15px;
+  --text-label--line-height: 1.5;
+  --text-label--font-weight: 700;
+  --text-body-l: 18px;
+  --text-body-l--line-height: 1.75;
+  --text-body-m: 16px;
+  --text-body-m--line-height: 1.8;
+  --text-body-s: 15px;
+  --text-body-s--line-height: 1.75;
+  --text-body-s-strong: 15px;
+  --text-body-s-strong--line-height: 1.75;
+  --text-body-s-strong--font-weight: 500;
+  --text-caption: 14px;
+  --text-caption--line-height: 1.7;
+  --text-caption-s: 13px;
+  --text-caption-s--line-height: 1.7;
+
+  /* 모서리(6장) */
+  --radius-bar: 6px;
+  --radius-s: 14px;
+  --radius-field: 16px;
+  --radius-m: 20px;
+  --radius-l: 24px;
+  --radius-pill: 999px;
+
+  /* 그림자(7장). 어두운 구역에서는 쓰지 않는다. */
+  --shadow-card: 0 8px 26px rgba(42, 42, 54, 0.08);
+  --shadow-card-lift: 0 8px 26px rgba(42, 42, 54, 0.1);
+  --shadow-button: 0 6px 16px rgba(112, 83, 199, 0.3);
+  --shadow-chip: 0 2px 8px rgba(112, 83, 199, 0.1);
+
+  /* 움직임(9장). 쓰는 법: duration-(--motion-fast) ease-(--motion-ease) */
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  body {
+    background-color: var(--color-surface-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    /* 한국어 낱말이 줄 끝에서 중간에 끊기지 않게 한다. */
+    word-break: keep-all;
+    /* 한 줄보다 긴 낱말(긴 주소 등)만 넘치지 않게 끊는다. anywhere는 칸의 최소 폭까지
+       줄여 flex 칸이 좁아지면서 보통 낱말도 끊길 수 있어 break-word를 쓴다. */
+    overflow-wrap: break-word;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  /*
+   * 초점 테두리(4장, 10장). 글쇠로 옮겨 갔을 때 즉시 보여 주고 없애지 않는다.
+   * 밝은 면은 focus-ring, 어두운 구역(data-zone="dark")은 focus-brand를 쓴다.
+   * focus-ring은 focus-surface 위에서 1.98대 1이라 기준 3대 1에 못 미친다.
+   */
+  :focus-visible {
+    outline: 3px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  [data-zone="dark"] :focus-visible {
+    outline-color: var(--color-focus-brand);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* 움직임을 줄이기로 한 사람에게(9장). 과정만 끄고 결과 상태는 그대로 보여 준다. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
