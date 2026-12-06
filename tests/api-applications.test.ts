@@ -1,0 +1,140 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { SESSION_CAPACITY } from "@/lib/applications/event";
+
+// 실제 route.ts의 POST에 실제 Request를 만들어 넣고, 상태 코드와 응답 형식을 확인한다(design.md 7장).
+// 오류 문구 글자는 확인하지 않는다. code와 틀린 칸 이름만 확인한다(12-06 사용자 결정).
+
+const kst = (text: string) => new Date(`${text}+09:00`);
+const OPEN_TIME = kst("2026-12-20T18:00:00");
+
+const valid = {
+  name: "김천지",
+  email: "student@example.com",
+  grade: "high2",
+  sessionId: "2027-01-09",
+  agreedToPrivacy: true,
+  agreedToMarketing: false,
+};
+
+type PostHandler = (request: Request) => Promise<Response>;
+let POST: PostHandler;
+
+// 테스트마다 모듈을 새로 불러 메모리 저장소를 비운다
+beforeEach(async () => {
+  vi.resetModules();
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(OPEN_TIME);
+  ({ POST } = await import("@/app/api/applications/route"));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+function request(body: string) {
+  return new Request("http://localhost/api/applications", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body,
+  });
+}
+
+const post = (body: unknown) => POST(request(JSON.stringify(body)));
+
+// 실패 응답이 { error: { code, message } } 형식인지 확인하고 code를 돌려준다
+async function expectError(response: Response, status: number, code: string) {
+  expect(response.status).toBe(status);
+  const body = await response.json();
+  expect(body.error.code).toBe(code);
+  expect(typeof body.error.message).toBe("string");
+  expect(body.error.message.length).toBeGreaterThan(0);
+  return body.error;
+}
+
+describe("POST /api/applications", () => {
+  it("201: 신청 번호, 회차, 신청 시각을 돌려준다", async () => {
+    const response = await post(valid);
+
+    expect(response.status).toBe(201);
+    expect(response.headers.get("content-type")).toContain("application/json");
+    const body = await response.json();
+    expect(body).toEqual({
+      applicationId: expect.stringMatching(/^app_[0-9a-f-]{36}$/),
+      sessionId: "2027-01-09",
+      createdAt: OPEN_TIME.toISOString(),
+    });
+  });
+
+  it("201: 응답에 이름과 이메일 같은 개인정보를 다시 싣지 않는다", async () => {
+    const body = await (await post(valid)).json();
+    expect(Object.keys(body).sort()).toEqual(["applicationId", "createdAt", "sessionId"]);
+  });
+
+  describe("400 INVALID_JSON", () => {
+    it.each([
+      ["JSON이 아닌 글", "{name: 김천지"],
+      ["빈 본문", ""],
+    ])("%s", async (_, body) => {
+      await expectError(await POST(request(body)), 400, "INVALID_JSON");
+    });
+  });
+
+  describe("400 VALIDATION_FAILED", () => {
+    it("틀린 칸을 fields에 담는다", async () => {
+      const error = await expectError(await post({ ...valid, email: "bad", grade: "high9" }), 400, "VALIDATION_FAILED");
+      expect(Object.keys(error.fields).sort()).toEqual(["email", "grade"]);
+      expect(typeof error.fields.email).toBe("string");
+    });
+
+    it("개인정보 동의를 하지 않으면 agreedToPrivacy 칸 오류", async () => {
+      const error = await expectError(await post({ ...valid, agreedToPrivacy: false }), 400, "VALIDATION_FAILED");
+      expect(Object.keys(error.fields)).toEqual(["agreedToPrivacy"]);
+    });
+
+    it("없는 회차는 sessionId 칸 오류", async () => {
+      const error = await expectError(await post({ ...valid, sessionId: "2027-01-02" }), 400, "VALIDATION_FAILED");
+      expect(Object.keys(error.fields)).toEqual(["sessionId"]);
+    });
+
+    it("JSON이지만 객체가 아니면 VALIDATION_FAILED", async () => {
+      await expectError(await post(null), 400, "VALIDATION_FAILED");
+    });
+  });
+
+  describe("409", () => {
+    it("같은 이메일로 이미 신청함 → DUPLICATE_APPLICATION", async () => {
+      await post(valid);
+      await expectError(
+        await post({ ...valid, email: " STUDENT@example.com", sessionId: "2027-01-16" }),
+        409,
+        "DUPLICATE_APPLICATION",
+      );
+    });
+
+    it("고른 회차 정원이 다 참 → SESSION_FULL", async () => {
+      for (let i = 0; i < SESSION_CAPACITY; i++) {
+        expect((await post({ ...valid, email: `fill-${i}@example.com` })).status).toBe(201);
+      }
+      await expectError(await post(valid), 409, "SESSION_FULL");
+    });
+
+    it("신청 기간이 아님 → APPLICATION_CLOSED", async () => {
+      vi.setSystemTime(kst("2027-01-07T00:00:00"));
+      await expectError(await post(valid), 409, "APPLICATION_CLOSED");
+    });
+  });
+
+  it("500 INTERNAL_ERROR: 실제 오류 내용은 응답에 넣지 않는다", async () => {
+    const { applicationService } = await import("@/lib/applications/service");
+    vi.spyOn(applicationService, "apply").mockImplementation(() => {
+      throw new Error("비밀스러운 내부 오류");
+    });
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const response = await post(valid);
+    await expectError(response.clone(), 500, "INTERNAL_ERROR");
+    expect(await response.text()).not.toContain("비밀스러운 내부 오류");
+    expect(logged).toHaveBeenCalled(); // 서버 기록에는 남긴다
+  });
+});
