@@ -11,8 +11,9 @@ export type ErrorCode =
   | "APPLICATION_CLOSED"
   | "INTERNAL_ERROR";
 
-// 임시 문구다. "입력값을 확인해 주세요."만 design.md 5장에 정해져 있고,
-// 나머지는 랜딩 기획 세션이 다듬어 정하면 바꾼다(12-06 사용자 결정).
+// 응답 전체에 붙는 문구다. 칸별 문구는 schema.ts에 있다.
+// design.md 5장에 정해진 문구는 둘이다. 이 파일의 "입력값을 확인해 주세요."와 schema.ts의 "이메일 형식이 올바르지 않아요."다.
+// 나머지는 임시 문구이고, 랜딩 기획 세션이 다듬어 정하면 바꾼다(12-06 사용자 결정).
 const MESSAGES: Record<ErrorCode, string> = {
   INVALID_JSON: "요청 형식이 올바르지 않아요.",
   VALIDATION_FAILED: "입력값을 확인해 주세요.",

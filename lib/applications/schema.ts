@@ -2,7 +2,8 @@ import { z } from "zod";
 import { SESSION_IDS } from "./event";
 
 // 신청 입력값 규칙. 화면 검사와 서버 검사가 함께 쓴다(D3, design.md 4장).
-// 오류 문구는 임시다. 랜딩 기획 세션이 다듬어 정하면 바꾼다(12-06 사용자 결정).
+// 칸별 오류 문구는 "이메일 형식이 올바르지 않아요."만 design.md 5장에 정해져 있고 나머지는 임시다.
+// 랜딩 기획 세션이 다듬어 정하면 바꾼다(12-06 사용자 결정). 응답 전체에 붙는 문구는 errors.ts에 있다.
 
 export const GRADES = ["high1", "high2", "high3"] as const;
 export type Grade = (typeof GRADES)[number];
