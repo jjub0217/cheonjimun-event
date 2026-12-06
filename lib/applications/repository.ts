@@ -38,3 +38,6 @@ export function createMemoryRepository(): ApplicationRepository {
 
 // 서버가 켜져 있는 동안 함께 쓰는 저장소. 서버가 다시 시작되면 비워진다(D5).
 export const applicationRepository = createMemoryRepository();
+
+// 테스트가 저장소를 비울 때 쓰는 이름. 아직 구현 안 함.
+export const REPOSITORY_GLOBAL_KEY = "__cheonjimunApplicationRepository";
