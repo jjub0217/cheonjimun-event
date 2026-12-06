@@ -53,10 +53,23 @@ export function parseApplicationInput(input: unknown): ParseResult<ApplicationIn
   return parseWith(applicationSchema, input);
 }
 
-export type CancelInput = { applicationId: string; email: string };
+// 취소 입력값 규칙(design.md 4장, 5장).
+// 신청 번호는 "app_" 뒤에 UUID가 붙은 모양이다. 앞뒤 공백을 먼저 제거하고 형식을 본다.
+// 대소문자는 바꾸지 않는다. 저장된 번호와 글자 그대로 비교한다.
+// 칸별 문구는 임시다. 취소 쪽 문구는 아직 정해지지 않았다(D44). 테스트는 문구 글자를 확인하지 않는다(D43).
+const APPLICATION_ID_PATTERN = /^app_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// 취소 입력값 규칙. 아직 구현 안 함.
+export const cancelSchema = z.object({
+  applicationId: z
+    .string({ error: "신청 번호를 적어 주세요." })
+    .trim()
+    .min(1, { error: "신청 번호를 적어 주세요." })
+    .regex(APPLICATION_ID_PATTERN, { error: "신청 번호 형식이 올바르지 않아요." }),
+  email: emailSchema,
+});
+
+export type CancelInput = z.output<typeof cancelSchema>;
+
 export function parseCancelInput(input: unknown): ParseResult<CancelInput> {
-  void input;
-  throw new Error("아직 구현 안 함");
+  return parseWith(cancelSchema, input);
 }
