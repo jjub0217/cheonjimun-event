@@ -13,3 +13,16 @@ export const APPLICATION_PERIOD = {
   start: new Date("2026-12-01T00:00:00+09:00"),
   end: new Date("2027-01-06T23:59:59+09:00"),
 } as const;
+
+// 날짜를 한국 시간 기준 "2027년 1월 6일" 모양으로 적는다.
+// 서버 시간대와 상관없이 같은 글자가 나오도록 시간대를 Asia/Seoul로 못박는다(D29).
+const koreanDateFormat = new Intl.DateTimeFormat("ko-KR", {
+  timeZone: "Asia/Seoul",
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+
+export function formatKoreanDate(date: Date): string {
+  return koreanDateFormat.format(date);
+}
