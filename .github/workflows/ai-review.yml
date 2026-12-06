@@ -3,6 +3,7 @@
 # - 모델은 이슈 #9 비교 실험으로 골랐다. 바꾸려면 MODEL과 PROVIDER 두 줄만 고치면 된다.
 # - 배포 판단(ci)과는 따로 돈다. 이 작업이 실패해도 머지와 배포는 막히지 않는다.
 # - 12-06에 보여 주는 범위를 넓히고 지적 종류를 붙이게 고쳤다(이슈 #33). 바뀐 줄만 보면 적혀 있는 것을 없다고 지적한다.
+# - 12-06에 파일 전체를 $HEAD에서 읽게 고쳤다(이슈 #39). 다시 받기(issue_comment)에서는 작업 폴더가 기본 브랜치라 옛 내용이 갔다.
 name: AI 리뷰
 
 on:
@@ -76,14 +77,17 @@ jobs:
           : > docs_full.txt
           : > missing.txt
           BUDGET=50000
+          # 반드시 PR의 최신 커밋($HEAD)에서 읽는다. 작업 폴더에서 읽으면 안 된다.
+          # "@ai re-review" 댓글로 돌 때는 actions/checkout이 기본 브랜치를 꺼내므로
+          # 작업 폴더의 파일이 PR 내용보다 옛것이다(이슈 #39에서 실행 기록으로 확인).
           while IFS= read -r f; do
-            [ -f "$f" ] || continue
-            SZ=$(wc -c < "$f")
+            git cat-file -e "$HEAD:$f" 2>/dev/null || continue
+            SZ=$(git cat-file -s "$HEAD:$f")
             # 글이 아닌 파일(그림 등)은 전체를 보내도 쓸모가 없다. 다만 보내지 못했다는 것은 반드시 알린다.
             case "$f" in
               *.md|*.yml|*.yaml|*.json|*.ts|*.tsx|*.js|*.mjs|*.cjs|*.css|*.txt|*.html|*.sh) TEXTY=yes ;;
               *.png|*.jpg|*.jpeg|*.gif|*.webp|*.svg|*.ico|*.woff|*.woff2|*.ttf|*.otf|*.pdf) TEXTY=no ;;
-              *) if LC_ALL=C grep -qI . "$f" 2>/dev/null; then TEXTY=yes; else TEXTY=no; fi ;;
+              *) if git show "$HEAD:$f" | LC_ALL=C grep -qI . ; then TEXTY=yes; else TEXTY=no; fi ;;
             esac
             if [ "$TEXTY" = "no" ]; then
               printf '%s (글 파일이 아니어서 보내지 않음)\n' "$f" >> missing.txt
@@ -94,7 +98,7 @@ jobs:
               continue
             fi
             printf '\n===== 파일 전체: %s =====\n' "$f" >> docs_full.txt
-            cat "$f" >> docs_full.txt
+            git show "$HEAD:$f" >> docs_full.txt
             BUDGET=$((BUDGET - SZ))
           done < <(git diff --name-only --diff-filter=d "$BASE...$HEAD" -- . ':(exclude)package-lock.json')
           if [ -s missing.txt ]; then
