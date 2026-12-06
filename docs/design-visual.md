@@ -15,7 +15,9 @@
 
 구현할 때 CSS 변수 이름을 아래 이름 그대로 쓴다.
 
-아래 표에 **쓰지 않는다**로 적힌 이름이 둘 있다(`brand-soft`, `line-field`). 디자인 시스템에는 남아 있지만 화면에는 쓰지 않기로 한 것들이다. **구현할 때 이 두 이름으로는 CSS 변수를 만들지 않는다.** 그래서 코드에 만드는 변수는 31개다.
+아래 표에 **쓰지 않는다**로 적힌 이름이 둘 있다(`brand-soft`, `line-field`). 디자인 시스템에는 남아 있지만 화면에는 쓰지 않기로 한 것들이다. **구현할 때 이 두 이름으로는 CSS 변수를 만들지 않는다.** 그래서 코드에 만드는 변수는 35개다.
+
+**어두운 면은 두 군데다.** 시선 리포트 구역과 바닥글이 같은 `focus-surface`를 쓰고, 그 위의 글자는 둘 다 `focus-ink`와 `focus-ink-muted`다. 바닥글에만 쓰는 색을 따로 두지 않는다.
 
 ### 면과 글자
 
@@ -36,7 +38,9 @@
 | `brand` | `#7053C7` | 버튼 바탕, 막대 채움 |
 | `brand-ink` | `#56409E` | 흰 바탕 위의 보라 글자, 선택 테두리 |
 | `brand-soft` | `surface-soft`와 같은 값 | **쓰지 않는다.** `surface-soft`를 쓴다 |
-| `line` | `#EDEDF2` | 구분선 |
+| `brand-weak` | `#C9BDF0` | 머문 시간이 짧은 쪽을 연하게 칠할 때. 첫 화면 시선 카드에서 두 단계를 구분한다 |
+| `line` | `#EDEDF2` | 흰 바탕 위의 구분선 |
+| `line-band` | `#E4E1EF` | `surface-band` 위의 구분선. `line`은 연보라 띠 위에서 묻힌다 |
 | `line-field-strong` | `#8E8E98` | **입력칸 테두리는 이쪽을 쓴다** |
 | `line-field` | `#E6E6E8` | **쓰지 않음.** 앱에서 잰 원래 값을 기록만 해 둔 것이다. 대비가 모자라 화면에 쓰지 않는다(4장) |
 | `focus-ring` | `#56409E` | 글쇠로 옮겨 갔을 때 둘러지는 선 |
@@ -62,6 +66,7 @@
 | `focus-brand` | `#B5A4E8` | 어두운 면 위의 보라 |
 | `focus-ink` | `#E5E5E7` | 어두운 면 위 제목과 본문 |
 | `focus-ink-muted` | `#B2B3B8` | 어두운 면 위 보조 글자 |
+| `focus-track` | `#34363D` | 어두운 면 위 막대의 빈 부분. 밝은 면의 `surface-soft` 자리다 |
 
 ### 그 밖
 
@@ -69,6 +74,7 @@
 |---|---|---|
 | `tint-green` `#EEF8F0` · `tint-orange` `#FFEDD5` · `tint-orange-ink` `#99541A` | | 아이콘 타일 |
 | `reward` `#FEDD6A` · `reward-ink` `#5A4300` | | 노란 강조. 글자는 반드시 `reward-ink` |
+| `reward-surface` `#FFF8E2` | | 노란 띠의 바탕. 그 위의 글자는 `ink`(13.34대 1) |
 | `decor-hill` `#EAE3FA` | | 구역 사이 물결 장식. 뜻이 없다 |
 | `mascot-line` `#D8CEF6` · `mascot-line-warm` `#F0D894` · `mascot-cheek` `#FBD9E7` | | 마스코트 전용. 다른 곳에 쓰지 않는다 |
 
@@ -246,8 +252,27 @@ border-radius: 999px;
 ## 10. 조작 요소
 
 - 누를 수 있는 것은 44px 이상으로 만든다.
-- 글쇠로 옮겨 갔을 때 `outline: 3px solid #56409E; outline-offset: 2px`을 반드시 보여 준다. 없애지 않는다.
+- 글쇠로 옮겨 갔을 때 `outline: 3px solid #56409E; outline-offset: 2px`을 반드시 보여 준다. 없애지 않는다. 어두운 구역에서는 `focus-brand` `#B5A4E8`로 바꾼다(4장).
 - 버튼의 말은 누르면 일어나는 일을 그대로 적는다. "보내기"가 아니라 "무료 실전 진단 신청하기".
+- 입력칸과 고르는 칸은 높이 54px, 모서리 `radius-field`(16px), 글자 16px, 테두리 `line-field-strong`. 글자가 16px보다 작으면 아이폰에서 칸을 누를 때 화면이 확대된다.
+
+### 고르는 칸의 화살표는 직접 그린다
+
+브라우저가 `<select>`에 붙여 주는 화살표를 그대로 두지 않는다. 안쪽 여백을 `0 16px`로 주어도 그 화살표는 칸의 오른쪽 끝에 거의 붙어서, 글자가 왼쪽에서 16px 떨어진 것과 짝이 맞지 않는다. 운영체제마다 모양도 다르다.
+
+```css
+appearance: none;
+-webkit-appearance: none;
+padding: 0 44px 0 16px;
+background-image: url(...);        /* 12 x 8 꺾쇠, ink-muted */
+background-repeat: no-repeat;
+background-position: right 16px center;
+```
+
+- 화살표를 오른쪽에서 16px 띄워 왼쪽 글자 여백과 맞춘다.
+- 오른쪽 안쪽 여백을 44px로 늘려 긴 글자가 화살표 밑으로 들어가지 않게 한다.
+- 꺾쇠 색은 `ink-muted`다. 글자보다 연해서 글자가 먼저 읽힌다.
+- **`appearance: none`만 쓰고 화살표를 안 그리면 고르는 칸인지 알 수 없게 된다.** 둘을 반드시 같이 넣는다.
 
 ## 11. 화면 폭
 
@@ -259,7 +284,24 @@ border-radius: 999px;
 
 | 무엇 | 링크 |
 |---|---|
-| 랜딩페이지 시안 | https://claude.ai/artifact/JXgcJ1MTh1a1QX3AzsQECM |
+| 화면 시안 (판 여덟 개) | https://claude.ai/artifact/JXgcJ1MTh1a1QX3AzsQECM |
 | 디자인 시스템 | https://claude.ai/artifact/4v6B9ciQjTaswvYL7ethq5 |
+
+시안 하나에 판이 여덟 개 있다. 랜딩페이지 판 오른쪽에 나머지 일곱이 세로로 놓여 있다.
+
+| 판 | 어느 화면인가 |
+|---|---|
+| 랜딩페이지 전체 | `/` 여덟 구역 |
+| 신청 완료 | `/`의 신청 폼 자리. 신청 번호를 보여 주는 화면 |
+| `/cancel` 1. 신청 번호와 이메일 넣기 | 취소 화면의 첫 단계 |
+| `/cancel` 2. 확인 | 찾은 신청을 보여 주고 되묻는 단계 |
+| `/cancel` 3. 취소됨 | 취소가 끝난 화면 |
+| `/cancel` 신청 기간이 지난 뒤 | 폼 대신 안내만 보여 주는 화면(D28, D36) |
+| 세 회차가 모두 마감됐을 때 | `/`의 5구역과 6구역. 회차 카드가 모두 마감이고 폼 자리에 안내 한 줄만 있다 |
+| 오류가 났을 때의 신청 폼 | `/`의 6구역. 폼 위쪽 문구 하나와 칸별 문구 셋 |
+
+판끼리 버튼으로 이어 두어서 눌러 보며 흐름을 따라갈 수 있다. **그 링크는 시안 안에서만 쓰는 것이다.** 실제 주소는 `/`와 `/cancel` 둘이고, 신청 버튼은 링크가 아니라 폼을 보내는 버튼이다.
+
+`/cancel` 네 화면과 신청 완료 화면의 문구는 **확정 문구가 아니다.** 설계 문서의 규칙을 보고 디자인 세션이 쓴 초안이고, 랜딩 기획 세션이 `design-landing.md`에 확정한다.
 
 디자인 시스템에는 위 값들과 함께 구성 요소별 미리보기와 쓰는 규칙이 들어 있다(Button, Chip, Card, Field, ReportBar, ResultRow, Mascot). 값이 서로 다르면 **이 문서가 기준**이다. 시안과 디자인 시스템은 보기 위한 것이고, 저장소 문서가 약속이다.
