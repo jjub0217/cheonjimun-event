@@ -1,3 +1,5 @@
+// 서버 전용이다. 브라우저에서 도는 컴포넌트가 가져다 쓰면 빌드가 멈춘다(이슈 #78).
+import "server-only";
 import type { SessionId } from "./event";
 import type { Grade } from "./schema";
 
