@@ -75,10 +75,16 @@ describe("POST /api/applications/cancel", () => {
     });
   });
 
-  it("200: 복사해 붙인 번호와 이메일에 공백과 대문자가 섞여 있어도 취소한다", async () => {
+  it("200: 번호 앞뒤 공백은 지우고, 이메일은 공백과 대소문자를 가리지 않는다", async () => {
     const applicationId = await apply();
     const response = await cancel({ applicationId: ` ${applicationId}\n`, email: " Student@Example.com " });
     expect(response.status).toBe(200);
+  });
+
+  it("404: 번호의 UUID 부분에 대문자가 섞이면 다른 번호로 본다. 번호는 글자 그대로 비교한다(design.md 5장)", async () => {
+    const applicationId = await apply();
+    const upper = `app_${applicationId.slice(4).toUpperCase()}`;
+    await expectError(await cancel({ applicationId: upper, email: application.email }), 404, "APPLICATION_NOT_FOUND");
   });
 
   it("신청 라우트와 따로 불린 취소 라우트도 같은 저장소를 본다(design.md 6장)", async () => {

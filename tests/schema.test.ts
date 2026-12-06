@@ -151,7 +151,7 @@ describe("취소 입력값 규칙", () => {
     expect(result).toEqual({ ok: true, data: validCancel });
   });
 
-  it("신청 번호의 대소문자는 바꾸지 않는다(design.md 5장)", () => {
+  it("신청 번호의 UUID 부분은 대소문자를 바꾸지 않고 그대로 받는다(design.md 5장). 찾을 때 글자 그대로 비교해 404가 된다", () => {
     const upper = applicationId.toUpperCase().replace("APP_", "app_");
     const result = parseCancelInput({ ...validCancel, applicationId: upper });
     expect(result.ok && result.data.applicationId).toBe(upper);
@@ -162,6 +162,7 @@ describe("취소 입력값 규칙", () => {
     ["공백만", "   "],
     ["app_ 없음", "0b9c1f42-7a3e-4d58-9f61-2c8ab5e4d017"],
     ["다른 접두어", "apx_0b9c1f42-7a3e-4d58-9f61-2c8ab5e4d017"],
+    ["대문자 접두어 APP_", "APP_0b9c1f42-7a3e-4d58-9f61-2c8ab5e4d017"],
     ["UUID가 아님", "app_hello"],
     ["UUID 한 글자 모자람", "app_0b9c1f42-7a3e-4d58-9f61-2c8ab5e4d01"],
     ["글자가 아님", 123],
