@@ -34,14 +34,16 @@ export type CancelErrorCode =
   | "APPLICATION_CLOSED"
   | "INTERNAL_ERROR";
 
-// 취소 쪽 문구는 모두 임시다. 아직 정해지지 않았다(D44). 랜딩 기획 세션이 정하면 바꾼다.
+// 취소 쪽 문구는 docs/design-landing.md 3장 "취소 오류 문구" 표 그대로다(D44). 바꿀 때는 그 표를 먼저 고친다.
 // APPLICATION_NOT_FOUND는 번호가 없을 때와 이메일이 틀릴 때 같은 문구다(D35).
 const CANCEL_MESSAGES: Record<CancelErrorCode, string> = {
-  INVALID_JSON: "취소 내용을 보내지 못했어요. 페이지를 새로 고친 뒤 다시 시도해 주세요.",
+  INVALID_JSON: "취소 요청을 보내지 못했어요. 페이지를 새로 고친 뒤 다시 시도해 주세요.",
   VALIDATION_FAILED: "적은 내용을 다시 확인해 주세요.",
-  APPLICATION_NOT_FOUND: "신청 번호와 이메일이 함께 맞는 신청을 찾지 못했어요.",
-  ALREADY_CANCELLED: "이미 취소한 신청이에요.",
-  APPLICATION_CLOSED: `지금은 취소를 받지 않아요. 취소는 신청 기간인 ${formatKoreanDate(APPLICATION_PERIOD.start)}부터 ${formatKoreanDate(APPLICATION_PERIOD.end)}까지만 할 수 있어요.`,
+  APPLICATION_NOT_FOUND:
+    "신청 번호와 이메일이 맞는 신청을 찾지 못했어요. 두 칸을 다시 확인해 주세요. 그래도 안 되면 잠시 뒤 다시 시도해 주세요.",
+  ALREADY_CANCELLED: "이 신청은 이미 취소됐어요. 다시 신청하려면 신청 페이지에서 새로 신청해 주세요.",
+  // 날짜는 event.ts의 신청 기간에서 만든다
+  APPLICATION_CLOSED: `지금은 취소를 받지 않아요. 취소는 신청 기간(${formatKoreanDate(APPLICATION_PERIOD.start)}부터 ${formatKoreanDate(APPLICATION_PERIOD.end)}까지)에만 할 수 있어요.`,
   INTERNAL_ERROR: "취소를 처리하지 못했어요. 잠시 뒤 다시 시도해 주세요.",
 };
 

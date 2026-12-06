@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { APPLICATION_PERIOD, formatKoreanDate } from "@/lib/applications/event";
-import { errorResponse } from "@/lib/applications/errors";
+import { cancelErrorResponse, errorResponse } from "@/lib/applications/errors";
 
 describe("한국 날짜 글자 만들기", () => {
   it("한국 시간 기준으로 '2027년 1월 6일' 모양을 만든다", () => {
@@ -17,6 +17,12 @@ describe("신청 기간 안내 문구", () => {
   // 문구 글자 자체는 확인하지 않는다(D43). 날짜가 event.ts의 설정에서 오는지만 확인한다.
   it("APPLICATION_CLOSED 문구의 날짜가 event.ts의 신청 기간과 같다", async () => {
     const body = await errorResponse(409, "APPLICATION_CLOSED").json();
+    expect(body.error.message).toContain(formatKoreanDate(APPLICATION_PERIOD.start));
+    expect(body.error.message).toContain(formatKoreanDate(APPLICATION_PERIOD.end));
+  });
+
+  it("취소 API의 APPLICATION_CLOSED 문구도 날짜가 event.ts의 신청 기간과 같다", async () => {
+    const body = await cancelErrorResponse(409, "APPLICATION_CLOSED").json();
     expect(body.error.message).toContain(formatKoreanDate(APPLICATION_PERIOD.start));
     expect(body.error.message).toContain(formatKoreanDate(APPLICATION_PERIOD.end));
   });
