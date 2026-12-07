@@ -1,0 +1,107 @@
+import { container, sectionPadding } from "../ui";
+import {
+  HIGHLIGHTED_PARAGRAPH,
+  PARAGRAPHS,
+  QUESTIONS,
+  barPercent,
+  formatDuration,
+  questionStatus,
+} from "./report-data";
+
+// 3구역 리포트 미리보기. 페이지에서 유일하게 어두운 구역이다(design-visual.md 2장).
+// data-zone="dark"가 붙은 곳 안에서는 초점 테두리가 focus-brand로 바뀐다(globals.css).
+// 어두운 면에서는 그림자를 쓰지 않고 면의 밝기 차이(focus-surface, focus-surface-raised)로 층을 나눈다.
+export function ReportPreview() {
+  return (
+    <section data-zone="dark" className="bg-focus-surface">
+      <div className={`${container} ${sectionPadding}`}>
+        <p className="mb-4 inline-block rounded-pill bg-focus-surface-raised px-4 py-2 text-caption font-bold text-focus-brand">
+          진단이 끝나면 받는 리포트
+        </p>
+        <h2 className="mb-4 text-display-m text-focus-ink">문제마다 근거 문단을 읽었는지 보여 줘요</h2>
+        <p className="mb-10 max-w-[34em] text-body-l text-focus-ink-muted">
+          아래는 어떤 화면을 받게 되는지 보여 주기 위해 지어낸 예시예요. 실제 기출 지문과 실제 측정값이 아니에요.
+        </p>
+        <div className="flex flex-wrap items-start gap-6">
+          <DwellCard />
+          <EvidenceCard />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const card = "min-w-0 flex-[1_1_400px] rounded-l bg-focus-surface-raised p-8";
+
+// 문단마다 머문 시간. 막대 높이는 화면 폭을 따라간다(8장). 가장 짧은 채움이 점처럼 보이지 않게 하려는 것이다.
+function DwellCard() {
+  const total = PARAGRAPHS.reduce((sum, p) => sum + p.seconds, 0);
+  return (
+    <div className={card}>
+      <h3 className="mb-2 text-title-l text-focus-ink">문단마다 머문 시간</h3>
+      <p className="mb-6 text-caption text-focus-ink-muted">지문 2 · 경제 · 전체 {formatDuration(total)}</p>
+      <ol className="flex flex-col gap-4">
+        {PARAGRAPHS.map((p) => {
+          const highlighted = p.label === HIGHLIGHTED_PARAGRAPH;
+          return (
+            <li key={p.label}>
+              <div className="mb-2 flex justify-between text-caption">
+                <span className="font-medium text-focus-ink">{p.label}</span>
+                <span className={highlighted ? "font-bold text-focus-ink" : "text-focus-ink-muted"}>
+                  {formatDuration(p.seconds)}
+                </span>
+              </div>
+              {/* 시간은 바로 위에 글로 적혀 있어서 막대는 화면 읽기 프로그램이 건너뛴다. */}
+              <div aria-hidden="true" className="h-[clamp(12px,1.56vw,20px)] rounded-pill bg-focus-track">
+                <div
+                  className="h-full rounded-pill bg-focus-brand"
+                  style={{ width: `${barPercent(p.seconds, PARAGRAPHS)}%` }}
+                />
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="mt-6 rounded-field bg-unread-surface p-4 text-caption text-ink">
+        3문단을 16초에 지나갔어요. 이 문단이 13번 문제의 근거였어요.
+      </p>
+    </div>
+  );
+}
+
+// 문제마다 근거를 읽었는지. 색만으로 뜻을 전하지 않는다(4장): 바탕색, 아이콘, 글자 셋을 함께 쓴다.
+function EvidenceCard() {
+  return (
+    <div className={card}>
+      <h3 className="mb-2 text-title-l text-focus-ink">문제마다 근거를 읽었는지</h3>
+      <p className="mb-6 text-caption text-focus-ink-muted">지문 2 · {QUESTIONS.length}문항</p>
+      <ul className="flex flex-col gap-3">
+        {QUESTIONS.map((q) => (
+          <li
+            key={q.label}
+            className={`flex flex-wrap items-center justify-between gap-3 rounded-field px-4 py-3 ${
+              q.read ? "bg-read-surface" : "border border-unread-line bg-unread-surface"
+            }`}
+          >
+            <span className="text-body-s-strong text-ink">{q.label}</span>
+            <span
+              className={`inline-flex items-center gap-2 text-caption-s font-bold ${
+                q.read ? "text-read-ink" : "text-unread-ink"
+              }`}
+            >
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
+                {q.read ? (
+                  <path d="M3 8.5l3.2 3.2L13 5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                ) : (
+                  <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+                )}
+              </svg>
+              {questionStatus(q)}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-6 rounded-field bg-surface-band p-4 text-caption text-ink">13번은 맞았지만 근거 문단을 지나쳤어요.</p>
+    </div>
+  );
+}
