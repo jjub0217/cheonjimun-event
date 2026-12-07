@@ -15,6 +15,8 @@ git fetch -q origin '+refs/heads/*:refs/remotes/origin/*' '+refs/pull/*/head:ref
 shas=$(git log --all --since="$since" --format=%H | sort -u)
 
 deploys=0; limited=0
+# 푸시하지 않은 로컬 커밋이 섞여도 멈추지 않는다. 깃허브에 없는 커밋의 상태를 물으면
+# 404가 아니라 빈 목록과 종료 코드 0이 돌아온다(12-07 직접 재현, PR #102 댓글).
 for h in $shas; do
   out=$(gh api "repos/$repo/commits/$h/statuses?per_page=100" \
     -q ".[] | select(.context==\"Vercel\" and .created_at >= \"$since\") | .description")
