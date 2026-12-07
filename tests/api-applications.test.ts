@@ -132,6 +132,21 @@ describe("POST /api/applications", () => {
       await expectError(await post(valid), 409, "SESSION_FULL");
     });
 
+    // 정원 확인과 저장 사이에 await가 없어서 같은 서버 안의 다른 요청이 끼어들지 못한다(repository.ts 주석).
+    // 저장소를 비동기로 바꾸거나 그 사이에 await를 넣으면 다섯 요청이 모두 201을 받아 이 테스트가 실패한다(12-07 확인).
+    it("마지막 한 자리에 동시에 다섯 요청이 오면 하나만 201, 나머지는 SESSION_FULL", async () => {
+      for (let i = 0; i < SESSION_CAPACITY - 1; i++) {
+        expect((await post({ ...valid, email: `fill-${i}@example.com` })).status).toBe(201);
+      }
+      const responses = await Promise.all(
+        [0, 1, 2, 3, 4].map((i) => post({ ...valid, email: `race-${i}@example.com` })),
+      );
+      expect(responses.filter((response) => response.status === 201)).toHaveLength(1);
+      for (const response of responses.filter((response) => response.status !== 201)) {
+        await expectError(response, 409, "SESSION_FULL");
+      }
+    });
+
     it("신청 기간이 아님 → APPLICATION_CLOSED", async () => {
       vi.setSystemTime(kst("2027-01-07T00:00:00"));
       await expectError(await post(valid), 409, "APPLICATION_CLOSED");
