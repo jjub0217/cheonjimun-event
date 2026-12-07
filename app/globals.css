@@ -125,6 +125,21 @@
   --motion-fast: 120ms;
   --motion-base: 200ms;
   --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+  /* 보내는 중인 버튼의 숨쉬기(10장). 쓰는 법: after:animate-breathe */
+  --motion-breathe: 1600ms;
+  --motion-ease-breathe: cubic-bezier(0.4, 0, 0.6, 1);
+  --animate-breathe: breathe var(--motion-breathe) var(--motion-ease-breathe) infinite;
+
+  /* 버튼 위에 덮은 ink 막의 opacity만 0에서 0.18까지 갔다가 돌아온다 */
+  @keyframes breathe {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    50% {
+      opacity: 0.18;
+    }
+  }
 }
 
 @layer base {
@@ -153,6 +168,18 @@
   [data-zone="dark"] :focus-visible {
     outline-color: var(--color-focus-brand);
   }
+}
+
+/*
+ * 고르는 칸의 화살표(10장). 브라우저 화살표를 지우고 꺾쇠를 오른쪽 16px 자리에 직접 그린다.
+ * 꺾쇠 색은 ink-muted(#6E6E78)이고, 주소 안이라 #을 %23으로 적었다. 오른쪽 여백 44px은 pr-11로 준다.
+ */
+@utility select-arrow {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url(data:image/svg+xml,<svg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2712%27%20height=%278%27%20viewBox=%270%200%2012%208%27><path%20d=%27M1%201.5%206%206.5%2011%201.5%27%20fill=%27none%27%20stroke=%27%236E6E78%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/></svg>);
+  background-repeat: no-repeat;
+  background-position: right 16px center;
 }
 
 /* 움직임을 줄이기로 한 사람에게(9장). 과정만 끄고 결과 상태는 그대로 보여 준다. */
