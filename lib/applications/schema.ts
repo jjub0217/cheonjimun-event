@@ -10,10 +10,12 @@ export type Grade = (typeof GRADES)[number];
 
 // 이메일: 공백 제거와 소문자 변환을 먼저 하고 형식을 검사한다.
 // z.email().trim()으로 쓰면 형식 검사가 공백 제거보다 먼저 돌아 " a@b.com "이 실패한다(12-06 직접 확인).
+// 빈 값은 형식 검사 전에 걸러 "비었을 때" 문구를 쓴다. 없으면 ""와 "   "가 형식 오류 문구로 나온다(이슈 #122).
 export const emailSchema = z
   .string({ error: "이메일을 적어 주세요." })
   .trim()
   .toLowerCase()
+  .min(1, { error: "이메일을 적어 주세요." })
   .pipe(z.email({ error: "이메일 형식이 올바르지 않아요." }));
 
 export const applicationSchema = z.object({
