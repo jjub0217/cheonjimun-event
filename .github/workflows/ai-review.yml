@@ -135,7 +135,11 @@ jobs:
           PR_TITLE=$(gh pr view "$PR_NUMBER" --json title -q .title)
           PR_BODY=$(gh pr view "$PR_NUMBER" --json body -q .body)
 
-          REQUEST=$(jq -n \
+          # 본문을 파일로 쓴다. 셸 변수에 담아 curl에 인수 하나로 넘기면 크기 한계에 걸린다.
+          # 리눅스는 인수 하나를 131072바이트까지만 받는다(MAX_ARG_STRLEN, 고정값).
+          # 12-07에 PR #76에서 `/usr/bin/curl: Argument list too long`으로 두 번 실패했다(이슈 #85).
+          # 그때 보낸 변경 내용이 99920바이트였고 시스템 프롬프트와 파일 전체 내용이 더해져 넘었다.
+          jq -n \
             --arg model "$MODEL" \
             --arg provider "$PROVIDER" \
             --arg title "$PR_TITLE" \
@@ -159,13 +163,14 @@ jobs:
               temperature: 0.3,
               max_tokens: $maxtokens,
               reasoning: { exclude: true }
-            }')
+            }' > request.json
+          echo "보낼 요청 본문: $(wc -c < request.json) 바이트"
 
           RESPONSE=$(curl -sS --max-time 180 https://openrouter.ai/api/v1/chat/completions \
             -H "Authorization: Bearer $OPENROUTER_API_KEY" \
             -H "Content-Type: application/json" \
             -H "X-Title: cheonjimun-event AI review" \
-            -d "$REQUEST")
+            --data-binary @request.json)
 
           # 응답이 JSON이 아니면(예: 서버 오류 화면) 받은 내용 앞부분을 남기고 실패로 끝낸다.
           if ! echo "$RESPONSE" | jq -e . > /dev/null 2>&1; then
