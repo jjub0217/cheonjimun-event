@@ -52,7 +52,7 @@ if ! grep -qiE -- '^[[:space:]]*([-*][[:space:]]+)?(close|closes|closed|fix|fixe
 fi
 
 if [ "$failed" -ne 0 ]; then
-  echo "PR 본문을 .github/pull_request_template.md 모양대로 고친 뒤 다시 저장하면 이 검사가 다시 돈다."
+  echo "PR 본문을 .github/PULL_REQUEST_TEMPLATE.md 모양대로 고친 뒤 다시 저장하면 이 검사가 다시 돈다."
   exit 1
 fi
 

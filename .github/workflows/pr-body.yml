@@ -1,6 +1,6 @@
 name: PR 본문
 
-# PR 본문이 템플릿(.github/pull_request_template.md)을 따르는지 본다(이슈 #97).
+# PR 본문이 템플릿(.github/PULL_REQUEST_TEMPLATE.md)을 따르는지 본다(이슈 #97).
 # ci.yml과 나눈 까닭: 본문을 고칠 때(edited)도 돌아야 하는데, ci.yml에 edited를 더하면
 # 본문만 고쳐도 lint, 테스트, 빌드가 다시 돈다. 이 검사는 본문만 보므로 따로 둔다.
 # 배포와는 관계없다. Vercel은 ci 작업만 기다린다.
@@ -32,4 +32,4 @@ jobs:
         # 본문은 명령에 바로 끼우지 않고 환경 변수로 넘긴다. 본문 글이 명령으로 실행되지 않게 하려는 것이다.
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
-        run: bash .github/scripts/check-pr-body.sh .github/pull_request_template.md
+        run: bash .github/scripts/check-pr-body.sh .github/PULL_REQUEST_TEMPLATE.md
