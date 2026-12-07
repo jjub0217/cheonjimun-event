@@ -93,9 +93,17 @@ describe("GET /api/sessions", () => {
     expect((await GET()).headers.get("Cache-Control")).toBe("no-store");
   });
 
-  it("값을 읽기 전에 connection()을 기다린다(빌드가 미리 그려 값이 굳지 않게)", async () => {
+  it("남은 자리를 세기 전에 connection()을 기다린다(빌드가 미리 그려 값이 굳지 않게)", async () => {
+    const { applicationService } = await import("@/lib/applications/service");
+    const countSpy = vi.spyOn(applicationService, "countRemainingSeats");
+    let countedBeforeConnection: boolean | undefined;
+    connection.mockImplementationOnce(async () => {
+      countedBeforeConnection = countSpy.mock.calls.length > 0;
+    });
     await GET();
     expect(connection).toHaveBeenCalledTimes(1);
+    expect(countedBeforeConnection).toBe(false);
+    expect(countSpy).toHaveBeenCalledTimes(1);
   });
 
   it("500 INTERNAL_ERROR: 실제 오류 내용은 응답에 넣지 않는다", async () => {
