@@ -17,6 +17,16 @@ body="$(printf '%s' "${PR_BODY:-}" | tr -d '\r')"
 
 failed=0
 
+# 템플릿이 없거나 제목이 하나도 없으면 제목 검사가 아무것도 보지 않고 지나간다. 그래서 그 경우는 실패로 둔다(PR #98 AI 리뷰).
+if [ ! -f "$template" ]; then
+  echo "::error::템플릿 파일이 없다: $template"
+  exit 1
+fi
+if ! grep -q '^## ' "$template"; then
+  echo "::error::템플릿에 \"## \" 제목이 하나도 없다: $template"
+  exit 1
+fi
+
 # "(선택)"이 붙은 제목(스크린샷)은 빼고 본다. 문서 PR은 그 칸을 지우고 올려 왔다(12-07 PR 46개로 확인).
 # 화면이 바뀐 PR의 캡처는 conventions.md 4장 규칙이지만, 화면이 바뀌었는지는 본문만으로 알 수 없어 이 검사가 보지 않는다.
 while IFS= read -r heading; do
@@ -35,7 +45,8 @@ elif ! grep -qE -- "^[[:space:]]*[-*] \[[xX]\] $ai_line" <<<"$body"; then
   failed=1
 fi
 
-if ! grep -qiE -- '(close|closes|closed|fix|fixes|fixed|resolve|resolves|resolved) #[0-9]+' <<<"$body"; then
+# 줄 맨 앞(목록 기호는 허용)에서만 찾는다. 문장 중간의 "fix #3 참고"나 "prefix #3"은 이슈를 닫는 줄이 아니다(PR #98 AI 리뷰).
+if ! grep -qiE -- '^[[:space:]]*([-*][[:space:]]+)?(close|closes|closed|fix|fixes|fixed|resolve|resolves|resolved)[[:space:]]+#[0-9]+([^0-9]|$)' <<<"$body"; then
   echo "::error::\"Close #번호\" 줄이 없다(conventions.md 4장)"
   failed=1
 fi
