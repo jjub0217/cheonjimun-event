@@ -3,8 +3,9 @@
 # Vercel 대시보드 대신 깃허브에 남은 커밋 상태("Vercel is deploying")를 센다.
 # 같은 계정의 다른 프로젝트 배포는 세지 못한다.
 # 쓰는 법: bash .github/scripts/count-vercel-deploys.sh [시작 시각]
-#   시작 시각을 주면 그때부터 센다. 한도가 풀린 시각을 넣는다(예: 2026-12-07T20:00:00Z).
-#   안 주면 최근 24시간을 센다. 한도가 언제 리셋되는지 확인하지 못해서(D53, D62) 둘 다 둔다.
+#   푸시 전에는 시작 시각 없이 돌린다. 최근 24시간을 센다. 한도가 언제 리셋되는지 몰라서(D53)
+#   수가 가장 크게 나오는 셈을 쓴다(D62).
+#   시작 시각(예: 2026-12-07T02:12:00Z)은 지난 일을 따져 볼 때만 넣는다.
 set -euo pipefail
 repo="jjub0217/cheonjimun-event"
 since="${1:-$(date -u -v-24H +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ)}"
