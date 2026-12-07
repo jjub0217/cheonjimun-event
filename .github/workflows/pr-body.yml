@@ -8,7 +8,9 @@ on:
   pull_request:
     types: [opened, edited, reopened, synchronize]
 
-# 본문을 연달아 고치면 앞선 검사는 멈춘다. 마지막 본문만 보면 된다.
+# 본문을 연달아 고치면 앞선 검사는 멈춘다. 다만 푸시와 본문 고침이 같은 때 겹치면
+# 고친 본문을 본 실행이 멈추고 옛 본문의 결과가 남을 수 있다(PR #108, D59).
+# 그때는 멈춘 실행을 gh run rerun으로 다시 돌린다.
 concurrency:
   group: pr-body-${{ github.event.pull_request.number }}
   cancel-in-progress: true
