@@ -119,7 +119,7 @@ AI 리뷰 작업은 글 파일 전체를 **한 파일 30,000바이트까지만**
 decisions.md       247,903바이트   8.3배    ← 전체를 못 봄
 design-landing.md   49,159바이트   1.6배    ← 전체를 못 봄
 design-visual.md    57,299바이트   1.9배    ← 전체를 못 봄
-design.md           37,808바이트   1.3배    ← 전체를 못 봄
+design.md           37,815바이트   1.3배    ← 전체를 못 봄
 plan.md             32,192바이트   1.1배    ← 전체를 못 봄
 sessions.md          9,497바이트           전체를 봄
 conventions.md     이 파일 자신            전체를 봄
