@@ -104,7 +104,7 @@ main 머지           ─▶ GitHub Actions: 같은 검사
 - 테스트는 Vitest로 씁니다(D7). 실제 `Request`를 만들어 Route Handler를 직접 불러 상태 코드와 응답 형식을 확인합니다(`tests/api-applications.test.ts`, `tests/api-cancel.test.ts`). 서버 코드는 테스트를 먼저 쓰고 구현했습니다(D24).
 - PR에서 함께 도는 검사: 커밋 메시지 규칙(commitlint, D19), PR 본문이 템플릿을 따르는지(D59), AI 코드 리뷰(D20). AI 리뷰는 참고용이라 실패해도 머지와 배포를 막지 않습니다.
 - `main`에는 직접 커밋하지 않고, 이슈, 브랜치, PR 순서로 작업합니다(D13).
-- 문서와 설정만 바꾸는 `docs/`, `chore/` 브랜치는 Vercel 배포를 끕니다(`vercel.json`). 무료 요금제의 하루 배포 한도에 걸린 일이 있어서입니다(D53, D62).
+- `docs/`(문서)와 `chore/`(빌드, CI/CD, 의존성, 저장소 설정) 브랜치는 Vercel 배포를 끕니다(`vercel.json`). 무료 요금제의 하루 배포 한도에 걸린 일이 있어서입니다(D53, D62). 화면을 바꾸는 작업은 이 두 종류로 만들지 않습니다([docs/conventions.md](./docs/conventions.md) 2장).
 
 ## 4. 실행 방법
 
