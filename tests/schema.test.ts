@@ -20,6 +20,11 @@ function failedFields(input: unknown): string[] {
   return Object.keys(result.fields).sort();
 }
 
+// email 칸 오류 문구를 돌려준다. 통과하면 undefined
+function emailMessage(result: { ok: true } | { ok: false; fields: Record<string, string> }) {
+  return result.ok ? undefined : result.fields.email;
+}
+
 describe("신청 입력값 규칙", () => {
   it("올바른 입력을 통과시킨다", () => {
     const result = parseApplicationInput(valid);
@@ -60,6 +65,17 @@ describe("신청 입력값 규칙", () => {
       ["없음", undefined],
     ])("%s이면 email 칸 오류", (_, email) => {
       expect(failedFields({ ...valid, email })).toEqual(["email"]);
+    });
+
+    // 비었을 때와 형식이 틀렸을 때는 다른 문구다(design-landing.md 3장 칸 문구 표).
+    // 문구 글자는 확인하지 않고(D43), 빈칸과 공백만인 값이 "칸이 없을 때"와 같은 문구를 쓰는지만 본다.
+    it.each([
+      ["빈칸", ""],
+      ["공백만", "   "],
+    ])("%s이면 칸이 없을 때와 같은 '비었을 때' 문구를 쓴다", (_, email) => {
+      const missing = emailMessage(parseApplicationInput({ ...valid, email: undefined }));
+      expect(emailMessage(parseApplicationInput({ ...valid, email }))).toBe(missing);
+      expect(emailMessage(parseApplicationInput({ ...valid, email: "student" }))).not.toBe(missing);
     });
   });
 
@@ -177,6 +193,14 @@ describe("취소 입력값 규칙", () => {
     ["없음", undefined],
   ])("이메일이 %s이면 email 칸 오류", (_, email) => {
     expect(failedCancelFields({ ...validCancel, email })).toEqual(["email"]);
+  });
+
+  it.each([
+    ["빈칸", ""],
+    ["공백만", "   "],
+  ])("이메일이 %s이면 칸이 없을 때와 같은 '비었을 때' 문구를 쓴다", (_, email) => {
+    const missing = emailMessage(parseCancelInput({ ...validCancel, email: undefined }));
+    expect(emailMessage(parseCancelInput({ ...validCancel, email }))).toBe(missing);
   });
 
   it("둘 다 틀리면 둘 다 알려 준다", () => {
