@@ -133,7 +133,11 @@ jobs:
         run: |
           set -euo pipefail
           PR_TITLE=$(gh pr view "$PR_NUMBER" --json title -q .title)
-          PR_BODY=$(gh pr view "$PR_NUMBER" --json body -q .body)
+          # PR 설명도 파일로 받는다. 변수에 담아 jq에 인수로 넘기면 아래 curl과 같은
+          # 131072바이트 한계에 걸린다(12-07 PR #86의 AI 리뷰가 짚음, 이슈 #85).
+          # 한글은 한 글자가 3바이트라 약 43690자를 넘으면 걸리고, 깃허브 PR 설명 한도는 65536자다.
+          # 제목은 깃허브가 256자까지만 받으므로 인수로 둔다.
+          gh pr view "$PR_NUMBER" --json body -q .body > pr_body.txt
 
           # 본문을 파일로 쓴다. 셸 변수에 담아 curl에 인수 하나로 넘기면 크기 한계에 걸린다.
           # 리눅스는 인수 하나를 131072바이트까지만 받는다(MAX_ARG_STRLEN, 고정값).
@@ -143,7 +147,7 @@ jobs:
             --arg model "$MODEL" \
             --arg provider "$PROVIDER" \
             --arg title "$PR_TITLE" \
-            --arg body "$PR_BODY" \
+            --rawfile body pr_body.txt \
             --arg truncated "$TRUNCATED" \
             --argjson maxtokens "$MAX_TOKENS" \
             --rawfile diff pr_diff.txt \
