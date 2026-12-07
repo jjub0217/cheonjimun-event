@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { applicationService } from "@/lib/applications/service";
-import type { SessionId } from "@/lib/applications/event";
+import { SESSION_CAPACITY, type SessionId } from "@/lib/applications/event";
 import { container, sectionPadding } from "../ui";
 import { SESSION_CARDS, SESSION_TIME, seatStatus, type SeatStatus } from "./schedule-data";
 
@@ -14,7 +14,7 @@ export function ScheduleSection() {
       <div className={`${container} ${sectionPadding}`}>
         <h2 className="mb-4 text-display-m">1월, 토요일 세 번</h2>
         {/* 자리 수가 실제 값이라 "남은 자리는 예시로 적은 숫자예요."는 뺀다(5구역 아래 설명) */}
-        <p className="mb-10 text-body-l text-ink-muted">회차마다 30명을 받아요.</p>
+        <p className="mb-10 text-body-l text-ink-muted">회차마다 {SESSION_CAPACITY}명을 받아요.</p>
         <Suspense fallback={<SessionCardList />}>
           <LiveSessionCards />
         </Suspense>

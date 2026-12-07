@@ -1,10 +1,12 @@
+import { SESSION_CAPACITY } from "@/lib/applications/event";
 import { container, primaryButton } from "../ui";
 import { Mascot } from "./Mascot";
 
 // 1구역 첫 화면. 머리말, 큰 제목, 작은 설명, 버튼은 D12 확정 문구 그대로다.
 const SUMMARY = [
   { term: "진단 회차", value: "1월 토요일 세 번" },
-  { term: "정원", value: "회차마다 30명" },
+  // 정원 숫자는 서버 설정(event.ts)에서 가져온다(#118 AI 리뷰)
+  { term: "정원", value: `회차마다 ${SESSION_CAPACITY}명` },
   { term: "신청 기간", value: "2026.12.01 ~ 2027.01.06" },
 ];
 

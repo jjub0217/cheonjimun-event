@@ -9,7 +9,21 @@ const CARD_LABELS: Record<SessionId, { date: string; weekday: string }> = {
 
 export const SESSION_CARDS = SESSION_IDS.map((id) => ({ id, ...CARD_LABELS[id] }));
 
-export const SESSION_TIME = "오전 10시 시작 · 80분";
+// 세 회차 모두 오전 10시에 시작한다(D33)
+export const SESSION_START = "오전 10시";
+
+export const SESSION_TIME = `${SESSION_START} 시작 · 80분`;
+
+// 6구역 회차 칸과 완료 화면에 쓰는 이름. 예: "1월 9일 (토)"
+export function sessionDay(id: SessionId): string {
+  const { date, weekday } = CARD_LABELS[id];
+  return `${date} (${weekday})`;
+}
+
+// 완료 화면의 {회차}. 예: "1월 9일 (토) 오전 10시"(design-landing.md 3장 "신청 완료 화면")
+export function sessionWithTime(id: SessionId): string {
+  return `${sessionDay(id)} ${SESSION_START}`;
+}
 
 export type SeatStatus = { text: string; percent: number; full: boolean };
 
