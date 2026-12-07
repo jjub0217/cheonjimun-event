@@ -19,7 +19,7 @@
   --text-shadow-*: initial;
   --font-weight-*: initial;
 
-  /* 색 31개(2장). brand-soft, line-field는 "쓰지 않는다"라서 만들지 않는다. */
+  /* 색 35개(2장). brand-soft, line-field는 "쓰지 않는다"라서 만들지 않는다. */
   /* 면과 글자 */
   --color-surface-page: #ffffff;
   --color-surface-band: #f7f5fd;
@@ -31,7 +31,9 @@
   /* 브랜드 */
   --color-brand: #7053c7;
   --color-brand-ink: #56409e;
+  --color-brand-weak: #c9bdf0;
   --color-line: #ededf2;
+  --color-line-band: #e4e1ef;
   --color-line-field-strong: #8e8e98;
   --color-focus-ring: #56409e;
   /* 리포트 */
@@ -43,6 +45,7 @@
   /* 어두운 구역(시선 리포트 구역만) */
   --color-focus-surface: #212226;
   --color-focus-surface-raised: #2a2d32;
+  --color-focus-track: #34363d;
   --color-focus-brand: #b5a4e8;
   --color-focus-ink: #e5e5e7;
   --color-focus-ink-muted: #b2b3b8;
@@ -52,6 +55,7 @@
   --color-tint-orange-ink: #99541a;
   --color-reward: #fedd6a;
   --color-reward-ink: #5a4300;
+  --color-reward-surface: #fff8e2;
   --color-decor-hill: #eae3fa;
   --color-mascot-line: #d8cef6;
   --color-mascot-line-warm: #f0d894;
