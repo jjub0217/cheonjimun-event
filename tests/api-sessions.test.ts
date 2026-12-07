@@ -4,7 +4,7 @@ import { REPOSITORY_GLOBAL_KEY } from "@/lib/applications/repository";
 
 // 실제 sessions/route.ts의 GET을 부르고, 신청과 취소 뒤 남은 자리가 바로 바뀌는지 확인한다(D67).
 // connection()은 Next.js 요청 안에서만 도는 함수라 테스트에서는 가짜로 바꾸고, 불렸는지만 본다.
-// 이 호출이 빠지면 빌드가 이 GET을 미리 그려 두어 값이 30에 굳는다(Next.js 문서, route-handlers.md).
+// 요청 때 값을 읽지 않는 GET은 빌드가 미리 그려 두어 값이 30에 굳는다(Next.js 문서 route-handlers.md, 12-07 빌드로 확인).
 const connection = vi.fn(async () => {});
 vi.mock("next/server", () => ({ connection }));
 
@@ -93,7 +93,7 @@ describe("GET /api/sessions", () => {
     expect((await GET()).headers.get("Cache-Control")).toBe("no-store");
   });
 
-  it("값을 읽기 전에 connection()을 기다린다. 빠지면 빌드가 미리 그린 값에 굳는다", async () => {
+  it("값을 읽기 전에 connection()을 기다린다(빌드가 미리 그려 값이 굳지 않게)", async () => {
     await GET();
     expect(connection).toHaveBeenCalledTimes(1);
   });
