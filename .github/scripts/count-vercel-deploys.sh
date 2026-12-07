@@ -25,5 +25,5 @@ echo "기준: $since 이후"
 echo "배포 시작: ${deploys}번 / 한도: 100번"
 echo "한도로 거절: ${limited}번"
 if [ "${deploys}" -ge 80 ]; then
-  echo "::warning::80번을 넘었다. 모든 세션에 푸시를 멈추라고 알린다(conventions.md 4장)."
+  echo "::warning::80번 이상이다. 고침 푸시를 멈추고 첫 푸시와 main 머지에만 쓴다(D62, conventions.md 4-1장)."
 fi
