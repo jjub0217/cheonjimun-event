@@ -24,9 +24,10 @@ afterEach(() => {
 });
 
 describe("미리 찬 자리(D78)", () => {
-  it("회차마다 0보다 크고 정원보다 작다. 처음부터 마감인 회차는 없다", () => {
+  // 0인 회차는 카드에 "이제 막 열렸어요"로 나온다(D81)
+  it("회차마다 0 이상이고 정원보다 작다. 처음부터 마감인 회차는 없다", () => {
     for (const sessionId of SESSION_IDS) {
-      expect(PREFILLED_SEATS[sessionId]).toBeGreaterThan(0);
+      expect(PREFILLED_SEATS[sessionId]).toBeGreaterThanOrEqual(0);
       expect(PREFILLED_SEATS[sessionId]).toBeLessThan(SESSION_CAPACITY);
     }
   });
