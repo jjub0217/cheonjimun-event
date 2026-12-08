@@ -42,7 +42,7 @@
   --color-unread-surface: #fbecf3;
   --color-unread-ink: #b03a68;
   --color-unread-line: #f3d7e3;
-  /* 어두운 구역(시선 리포트 구역만) */
+  /* 어두운 구역(시선 리포트 구역과 푸터) */
   --color-focus-surface: #212226;
   --color-focus-surface-raised: #2a2d32;
   --color-focus-track: #34363d;
