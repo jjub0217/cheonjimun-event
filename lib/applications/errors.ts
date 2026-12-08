@@ -40,7 +40,7 @@ const CANCEL_MESSAGES: Record<CancelErrorCode, string> = {
   INVALID_JSON: "취소 요청을 보내지 못했어요. 페이지를 새로 고친 뒤 다시 시도해 주세요.",
   VALIDATION_FAILED: "적은 내용을 다시 확인해 주세요.",
   APPLICATION_NOT_FOUND:
-    "신청 번호와 이메일이 맞는 신청을 찾지 못했어요. 두 칸을 다시 확인해 주세요. 그래도 안 되면 잠시 뒤 다시 시도해 주세요.",
+    "입력한 신청 번호와 이메일 주소로 신청 내역을 찾지 못했어요. 두 항목을 다시 확인해 주세요. 그래도 안 되면 잠시 뒤 다시 시도해 주세요.",
   ALREADY_CANCELLED: "이 신청은 이미 취소됐어요. 다시 신청하려면 신청 페이지에서 새로 신청해 주세요.",
   // 날짜는 event.ts의 신청 기간에서 만든다
   APPLICATION_CLOSED: `지금은 취소를 받지 않아요. 취소는 신청 기간(${formatKoreanDate(APPLICATION_PERIOD.start)}부터 ${formatKoreanDate(APPLICATION_PERIOD.end)}까지)에만 할 수 있어요.`,
