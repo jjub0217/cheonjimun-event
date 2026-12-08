@@ -236,7 +236,9 @@ export function CancelFlow() {
         </p>
 
         <p className="mt-8 text-caption text-ink-muted">
-          앞 화면에서 입력한 내용을 그대로 보여 드려요. 신청 번호나 이메일 주소가 틀렸다면 &quot;신청 취소하기&quot;를 누른 뒤에 알려 드려요.
+          앞 화면에서 입력한 내용을 그대로 보여 드려요.
+          <br />
+          신청 번호나 이메일 주소가 틀렸다면 &quot;신청 취소하기&quot;를 누른 뒤에 알려 드려요.
         </p>
       </>
     );

@@ -20,7 +20,9 @@ export function ReportPreview() {
         </p>
         <h2 className="mb-4 text-display-m text-focus-ink">문제마다 근거 문단을 읽었는지 보여 줘요</h2>
         <p className="mb-10 max-w-[34em] text-body-l text-focus-ink-muted">
-          아래는 리포트 화면을 미리 보여 주는 예시예요. 실제 기출 지문도, 실제 측정값도 아니에요.
+          아래는 리포트 화면을 미리 보여 주는 예시예요.
+          <br />
+          실제 기출 지문도, 실제 측정값도 아니에요.
         </p>
         <div className="flex flex-wrap items-start gap-6">
           <DwellCard />
@@ -105,7 +107,9 @@ function EvidenceCard() {
       {/* 목록의 "안 읽음"은 앱이 내린 판정이다. 설명은 그 판정과 재어 둔 머문 시간(왼쪽 카드와 같은 16초)을 함께 적어,
           목록과 설명이 서로 다르게 말하지 않게 한다(D76, 12-08 사용자 확정). */}
       <p className="mt-6 rounded-field bg-surface-band p-4 text-caption text-ink">
-        13번은 맞혔지만, 정답의 근거가 되는 3문단은 앱에서 &quot;안 읽음&quot;으로 표시됐어요. 이 문단에 머문 시간은 16초예요.
+        13번은 맞혔지만, 정답의 근거가 되는 3문단은 앱에서 &quot;안 읽음&quot;으로 표시됐어요.
+        <br />
+        이 문단에 머문 시간은 16초예요.
       </p>
     </div>
   );

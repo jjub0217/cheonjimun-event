@@ -55,21 +55,23 @@ export function readCancelledSession(body: unknown): SessionId | null {
 
 // 신청 기간 밖이면 폼 대신 보여 줄 안내. 제목, 안내, 버튼 세 줄로 같은 틀이다(D28, D55).
 // 글자는 design-landing.md 3장 표 그대로다. 버튼은 둘 다 "신청 페이지 보기"라 여기 두지 않는다.
-export type CancelPeriodNotice = { title: string; text: string };
+// 안내는 뜻 단위로 나눈 줄의 목록이다. 화면은 한 문단 안에서 줄을 바꿔 보여 준다(12-08 사용자 요청).
+export type CancelPeriodNotice = { title: string; lines: readonly string[] };
 
 export function cancelPeriodNotice(period: PeriodStatus): CancelPeriodNotice | null {
   if (period === "closed") {
     return {
       title: "신청 기간이 끝났어요",
-      text:
-        "1월 진단 신청은 2027년 1월 6일에 마감했어요. 지금은 취소도 받지 않아요. " +
+      lines: [
+        "1월 진단 신청은 2027년 1월 6일에 마감했어요. 지금은 취소도 받지 않아요.",
         "이미 신청한 회차는 바뀌지 않아요. 신청한 날짜에 천지문 앱에서 진단을 받아 주세요.",
+      ],
     };
   }
   if (period === "notStarted") {
     return {
       title: "아직 신청 기간이 아니에요",
-      text: "1월 진단 신청은 2026년 12월 1일부터 받아요. 아직 취소할 신청이 없어요.",
+      lines: ["1월 진단 신청은 2026년 12월 1일부터 받아요. 아직 취소할 신청이 없어요."],
     };
   }
   return null;
