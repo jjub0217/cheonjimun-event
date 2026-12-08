@@ -25,6 +25,10 @@ const EMPTY: State = { fetched: null, fullByServer: [] };
 let state: State = EMPTY;
 let started = false;
 let refetched = false;
+// 보낸 GET마다 번호를 붙인다. 응답은 보낸 순서대로 온다는 보장이 없어서, 이미 쓴 응답보다
+// 먼저 보낸 요청의 응답이 늦게 오면 버린다(#140 AI 리뷰).
+let lastSent = 0;
+let lastApplied = 0;
 const listeners = new Set<() => void>();
 
 function setState(next: State) {
@@ -56,11 +60,14 @@ export function readSeats(body: unknown): Seats | null {
 }
 
 async function load() {
+  const order = ++lastSent;
   try {
     const response = await fetch("/api/sessions", { cache: "no-store" });
     if (response.status !== 200) return;
     const seats = readSeats(await response.json());
-    if (seats) setState({ ...state, fetched: seats });
+    if (!seats || order < lastApplied) return;
+    lastApplied = order;
+    setState({ ...state, fetched: seats });
   } catch {
     // 연결이 끊겼거나 본문이 JSON이 아니면 처음 그린 값을 둔다
   }
@@ -86,6 +93,8 @@ export function resetLiveSeats() {
   state = EMPTY;
   started = false;
   refetched = false;
+  lastSent = 0;
+  lastApplied = 0;
 }
 
 // 서버가 처음 그린 값(initial)을 받아, 지금 화면에 쓸 값을 돌려준다.

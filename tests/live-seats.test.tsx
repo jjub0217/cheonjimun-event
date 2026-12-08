@@ -284,6 +284,18 @@ describe("SESSION_FULL 뒤 마감 표시(D68)", () => {
     expect(getCalls()).toHaveLength(2);
   });
 
+  test("처음 GET이 다시 부른 GET보다 늦게 오면 옛 값으로 덮지 않는다", async () => {
+    const user = renderPage();
+    // 요청 순서: 0 = 페이지가 열릴 때의 GET(아직 응답 없음), 1 = 신청 POST, 2 = 다시 부른 GET
+    await submitAndGetFull(user, 1);
+    await fake.respond(2, sessionsBody({ period: "open", remaining: { "2027-01-09": 12, "2027-01-16": 3, "2027-01-23": 5 } }));
+    await fake.respond(0, sessionsBody(OPEN));
+
+    expect(option("1월 9일").textContent).toBe("1월 9일 (토) · 남은 자리 12");
+    expect(cards().getByText("18명 신청 · 남은 자리 12")).toBeTruthy();
+    expect(option("1월 16일").textContent).toBe("1월 16일 (토) · 마감");
+  });
+
   test("SESSION_FULL을 또 받아도 GET은 더 부르지 않는다(모두 두 번)", async () => {
     const user = renderPage();
     await fake.respond(0, sessionsBody(OPEN));
