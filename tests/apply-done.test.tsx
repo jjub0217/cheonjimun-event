@@ -58,6 +58,25 @@ describe("신청 완료 화면", () => {
     expect(screen.getByRole("status").textContent).toBe("");
   });
 
+  test("두 상태의 글을 버튼 안에 늘 함께 두고, 지금 아닌 쪽만 숨겨 버튼 너비가 바뀌지 않게 한다(이슈 #180)", async () => {
+    setClipboard(vi.fn(() => Promise.resolve()));
+    const button = screen.getByRole("button", { name: COPY });
+    // 버튼 너비는 두 글 가운데 긴 쪽이 정한다. 그래서 두 글이 상태와 상관없이 늘 버튼 안에 있어야 한다.
+    const labels = () =>
+      [...button.children].map((span) => [span.textContent, span.getAttribute("aria-hidden"), span.classList.contains("invisible")]);
+    expect(labels()).toEqual([
+      [COPY, null, false],
+      [COPIED, "true", true],
+    ]);
+
+    await click(button);
+    expect(screen.getByRole("button", { name: COPIED })).toBe(button);
+    expect(labels()).toEqual([
+      [COPY, "true", true],
+      [COPIED, null, false],
+    ]);
+  });
+
   test("브라우저가 복사를 막으면 직접 복사하라는 안내를 보여 준다", async () => {
     setClipboard(() => Promise.reject(new Error("NotAllowedError")));
     await click(screen.getByRole("button", { name: COPY }));

@@ -58,18 +58,32 @@ export function ApplyDone({ applied }: { applied: Applied }) {
             {applied.applicationId}
           </p>
           {/* 글자만 잠깐 바뀌고 버튼은 그대로 둔다. 버튼이 사라지면 글쇠 사용자의 초점도 사라진다.
-              transition-colors는 outline-color까지 움직여 초점 테두리가 늦게 나타나므로 바뀌는 속성만 적는다(9장). */}
+              transition-colors는 outline-color까지 움직여 초점 테두리가 늦게 나타나므로 바뀌는 속성만 적는다(9장).
+              두 상태의 글을 같은 칸(grid 한 칸)에 겹쳐 두고 지금 아닌 쪽은 숨긴다. 버튼 너비가 긴 쪽에 맞춰 늘 같아서,
+              눌러도 옆 신청 번호가 꺾이는 자리가 움직이지 않는다(이슈 #180). 숨긴 쪽은 버튼 이름에도 들어가지 않는다. */}
           <button
             type="button"
             onClick={copyNumber}
-            className={`inline-flex min-h-11 flex-none items-center gap-1.5 rounded-pill border px-4.5 text-label transition-[color,background-color,border-color,transform] duration-(--motion-fast) ease-(--motion-ease) ${
+            className={`inline-grid min-h-11 flex-none place-items-center rounded-pill border px-4.5 text-label transition-[color,background-color,border-color,transform] duration-(--motion-fast) ease-(--motion-ease) ${
               copied
                 ? "border-read-ink bg-read-surface text-read-ink"
                 : "border-line-field-strong bg-surface-page text-ink active:scale-[0.98]"
             }`}
           >
-            {copied ? <CheckIcon /> : <CopyIcon />}
-            {copied ? "복사했어요" : "번호 복사하기"}
+            <span
+              aria-hidden={copied ? true : undefined}
+              className={`col-start-1 row-start-1 inline-flex items-center gap-1.5 ${copied ? "invisible" : ""}`}
+            >
+              <CopyIcon />
+              번호 복사하기
+            </span>
+            <span
+              aria-hidden={copied ? undefined : true}
+              className={`col-start-1 row-start-1 inline-flex items-center gap-1.5 ${copied ? "" : "invisible"}`}
+            >
+              <CheckIcon />
+              복사했어요
+            </span>
           </button>
         </div>
         {/* 바뀐 글자를 화면 읽기 프로그램에 알리는 자리. 버튼 이름이 바뀐 것만으로는 읽어 주지 않는 프로그램이 있다. */}
