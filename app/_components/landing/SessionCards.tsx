@@ -14,9 +14,11 @@ export function LiveSessionCardList({ initial }: { initial: Seats }) {
 // remaining이 없으면 자리 수를 읽는 동안 보여 주는 자리다. 날짜와 시간만 그리고 막대와 자리 줄은 비워 둔다.
 export function SessionCardList({ remaining }: { remaining?: Record<SessionId, number> }) {
   return (
-    <ul className="flex flex-wrap gap-5">
+    // 768px 미만은 한 장씩, 768px 이상은 세 장을 한 줄에 둔다. 2장과 1장으로 갈라지지 않게 한다(2-6 캡처).
+    // 768px에서 카드 안 폭은 약 179px이고 가장 긴 자리 줄은 175px이라 한 줄에 들어간다.
+    <ul className="grid grid-cols-1 gap-5 md:grid-cols-3">
       {SESSION_CARDS.map((card) => (
-        <li key={card.id} className="min-w-0 flex-[1_1_280px] rounded-l bg-surface-card p-6 shadow-card">
+        <li key={card.id} className="min-w-0 rounded-l bg-surface-card p-6 shadow-card">
           <p className="mb-2 text-display-s">
             {card.date}
             <span className="text-title-m font-normal text-ink-muted"> {card.weekday}</span>

@@ -9,12 +9,14 @@ import { Mascot } from "./Mascot";
 export function SiteHeader() {
   return (
     <header className="border-b border-line bg-surface-page">
-      <div className={`${container} flex flex-wrap items-center justify-between gap-4 py-4`}>
+      {/* 400px 미만에서는 간격과 버튼 좌우 여백을 줄여 360px에서도 로고와 버튼이 한 줄에 들어가게 한다.
+          안쪽 폭 312px에 로고 100px, 간격 16px, 버튼 197px이 들어가지 않아 1px 넘쳤다(2-6 캡처). */}
+      <div className={`${container} flex flex-wrap items-center justify-between gap-3 py-4 min-[400px]:gap-4`}>
         <Link href="/#top" className="inline-flex items-center gap-3 rounded-s text-wordmark">
           <Mascot variant="header" className="size-9" />
           천지문
         </Link>
-        <a href="#apply" className={`${primaryButton} min-h-11 gap-2 px-5 text-label`}>
+        <a href="#apply" className={`${primaryButton} min-h-11 gap-2 px-4 text-label min-[400px]:px-5`}>
           <span className="rounded-pill bg-reward px-2 py-1 text-caption-s font-black leading-none text-reward-ink">
             무료
           </span>
