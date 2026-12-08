@@ -36,6 +36,7 @@ export type CancelErrorCode =
 
 // 취소 쪽 문구는 docs/design-landing.md 3장 "취소 오류 문구" 표 그대로다(D44). 바꿀 때는 그 표를 먼저 고친다.
 // APPLICATION_NOT_FOUND는 번호가 없을 때와 이메일이 틀릴 때 같은 문구다(D35).
+// APPLICATION_NOT_FOUND 문구는 12-08 사용자가 확정한 교정안이다. 표는 아직 옛 문구이고, 랜딩 세션이 같은 글로 고친다(PR #168 때 확인).
 const CANCEL_MESSAGES: Record<CancelErrorCode, string> = {
   INVALID_JSON: "취소 요청을 보내지 못했어요. 페이지를 새로 고친 뒤 다시 시도해 주세요.",
   VALIDATION_FAILED: "적은 내용을 다시 확인해 주세요.",
