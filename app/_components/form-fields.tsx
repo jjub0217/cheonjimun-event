@@ -161,20 +161,25 @@ export function CheckField({ name, label, description, checked, error, onChange,
   return (
     <div>
       <div className="flex gap-3">
-        {/* 오류일 때 네모를 unread-ink 2px로 두르고 2px 띄운다. 글쇠 초점 테두리가 있을 때는 그쪽을 보여 준다. */}
-        <input
-          ref={inputRef}
-          id={id}
-          name={name}
-          type="checkbox"
-          checked={checked}
-          onChange={(event) => onChange(event.target.checked)}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? `${descriptionId} ${errorId}` : descriptionId}
-          className={`mt-0.5 size-5 flex-none accent-brand ${
-            error ? "not-focus-visible:outline-2 not-focus-visible:outline-offset-2 not-focus-visible:outline-unread-ink" : ""
-          }`}
-        />
+        {/* 네모는 20px이지만 누르는 자리는 44px로 넓힌다(10장). 빈 label을 네모 둘레에 겹쳐 두어
+            그 자리를 눌러도 체크가 바뀐다. 보이는 모양과 읽히는 이름은 그대로다. */}
+        <span className="relative mt-0.5 flex size-5 flex-none">
+          {/* 오류일 때 네모를 unread-ink 2px로 두르고 2px 띄운다. 글쇠 초점 테두리가 있을 때는 그쪽을 보여 준다. */}
+          <input
+            ref={inputRef}
+            id={id}
+            name={name}
+            type="checkbox"
+            checked={checked}
+            onChange={(event) => onChange(event.target.checked)}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? `${descriptionId} ${errorId}` : descriptionId}
+            className={`m-0 size-5 accent-brand ${
+              error ? "not-focus-visible:outline-2 not-focus-visible:outline-offset-2 not-focus-visible:outline-unread-ink" : ""
+            }`}
+          />
+          <label htmlFor={id} aria-hidden="true" className="absolute -inset-3" />
+        </span>
         <div className="text-body-s">
           <label htmlFor={id} className="font-bold">
             {label}

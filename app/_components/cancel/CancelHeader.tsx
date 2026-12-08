@@ -8,7 +8,7 @@ export function CancelHeader() {
   return (
     <header className="border-b border-line bg-surface-page">
       <div className={`${container} flex flex-wrap items-center justify-between gap-4 py-4`}>
-        <Link href="/#top" className="inline-flex items-center gap-3 rounded-s text-wordmark">
+        <Link href="/#top" className="inline-flex min-h-11 items-center gap-3 rounded-s text-wordmark">
           <Mascot variant="header" className="size-9" />
           천지문
         </Link>

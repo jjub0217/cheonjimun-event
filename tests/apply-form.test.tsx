@@ -101,6 +101,19 @@ describe("칸", () => {
     const description = document.getElementById(privacy.getAttribute("aria-describedby")!.split(" ")[0])!;
     expect(description.textContent).toContain("동의를 거부할 수 있어요. 다만 동의하지 않으면 신청할 수 없어요.");
   });
+  test("체크 칸 둘레의 넓힌 자리를 눌러도 체크가 바뀌고, 읽히는 이름은 보이는 글과 같다(4-1)", async () => {
+    const user = setup();
+    for (const checkbox of screen.getAllByRole("checkbox") as HTMLInputElement[]) {
+      const hitArea = checkbox.parentElement!.querySelector("label[aria-hidden='true']") as HTMLLabelElement;
+      expect(hitArea.htmlFor).toBe(checkbox.id);
+      expect(hitArea.textContent).toBe("");
+      const visible = document.querySelector(`label[for="${checkbox.id}"]:not([aria-hidden])`)!;
+      expect(screen.getByRole("checkbox", { name: visible.textContent! })).toBe(checkbox);
+      const before = checkbox.checked;
+      await user.click(hitArea);
+      expect(checkbox.checked).toBe(!before);
+    }
+  });
 });
 
 describe("칸별 오류 표시", () => {
