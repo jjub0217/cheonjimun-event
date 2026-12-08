@@ -22,6 +22,7 @@ const valid = {
   agreedToPrivacy: true,
   isAge14OrOver: true,
   agreedToMarketing: false,
+  agreedToAdvertising: false,
 };
 
 type PostHandler = (request: Request) => Promise<Response>;
@@ -109,6 +110,11 @@ describe("POST /api/applications", () => {
       const error = await expectError(await post({ ...valid, isAge14OrOver }), 400, "VALIDATION_FAILED");
       expect(Object.keys(error.fields)).toEqual(["isAge14OrOver"]);
       expect(typeof error.fields.isAge14OrOver).toBe("string");
+    });
+
+    it("광고성 정보 수신 동의가 참거짓 값이 아니면 agreedToAdvertising 칸 오류(D80)", async () => {
+      const error = await expectError(await post({ ...valid, agreedToAdvertising: "yes" }), 400, "VALIDATION_FAILED");
+      expect(Object.keys(error.fields)).toEqual(["agreedToAdvertising"]);
     });
 
     it("없는 회차는 sessionId 칸 오류", async () => {

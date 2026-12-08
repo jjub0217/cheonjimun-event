@@ -16,6 +16,7 @@ const input: ApplicationInput = {
   agreedToPrivacy: true,
   isAge14OrOver: true,
   agreedToMarketing: false,
+  agreedToAdvertising: false,
 };
 
 let repository: ApplicationRepository;
@@ -43,6 +44,7 @@ function addCancelled(email: string, sessionId: ApplicationInput["sessionId"]) {
     grade: "high2",
     sessionId,
     agreedToMarketing: false,
+    agreedToAdvertising: false,
     createdAt: OPEN_TIME,
     cancelledAt: OPEN_TIME,
   });
@@ -91,6 +93,12 @@ describe("신청 성공", () => {
     expect(result.application.cancelledAt).toBeNull();
     expect(result.application.sessionId).toBe("2027-01-09");
     expect(repository.list()).toEqual([result.application]);
+  });
+
+  it("두 선택 동의를 따로 저장한다(D80)", () => {
+    const result = service().apply({ ...input, agreedToMarketing: false, agreedToAdvertising: true });
+    expect(result.ok).toBe(true);
+    expect(repository.list()[0]).toMatchObject({ agreedToMarketing: false, agreedToAdvertising: true });
   });
 
   it("신청 번호는 신청마다 다르다", () => {
