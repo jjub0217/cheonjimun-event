@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { SessionId } from "@/lib/applications/event";
 import { parseApplicationInput } from "@/lib/applications/schema";
 import { AlertIcon } from "../AlertIcon";
@@ -82,6 +82,15 @@ export function ApplyForm({
   const appliedRef = useRef(false);
   const attemptRef = useRef(0);
   const fieldRefs = useRef<Partial<Record<keyof Values, HTMLInputElement | HTMLSelectElement | null>>>({});
+  // 서버가 보낸 칸 오류는 칸에 오류 문구가 그려진 뒤에 초점을 옮긴다. 그래야 칸 이름과 함께 오류 문구가 읽힌다.
+  const focusAfterRenderRef = useRef<keyof Values | null>(null);
+  const submitRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const key = focusAfterRenderRef.current;
+    if (!key) return;
+    focusAfterRenderRef.current = null;
+    fieldRefs.current[key]?.focus();
+  });
 
   // 고른 회차가 마감이 되면(API 값이나 SESSION_FULL) 고른 값을 비운다(D68, plan.md 3-12).
   // 고를 수 없는 회차가 칸에 남아 있으면 그대로 보내게 되니, 그리는 도중에 바로 비운다.
@@ -113,6 +122,13 @@ export function ApplyForm({
     setFormError(error);
     setFieldErrors(error.fields);
     setPhase(error.blocksButton ? "blocked" : "idle");
+    // 서버가 칸 오류를 보내면 화면이 먼저 잡은 오류와 같이 첫 번째 틀린 칸으로 초점을 옮긴다(plan.md 4-2, 사용자 결정).
+    // 화면과 서버가 같은 규칙을 쓰므로 평소엔 없고, 배포 직후 옛 화면처럼 두 규칙이 어긋날 때 생긴다.
+    // 초점이 아직 신청 버튼(또는 어디에도 없음)에 있을 때만 옮긴다. 기다리는 동안 다른 칸으로 옮겨 가 쓰고 있었다면
+    // 늦게 온 응답이 그 초점을 빼앗지 않는다. 칸 오류 문구와 폼 위 문구는 그대로 보인다(PR #154 AI 리뷰).
+    const active = document.activeElement;
+    const stillWaiting = active === submitRef.current || active === null || active === document.body;
+    focusAfterRenderRef.current = stillWaiting ? (FIELD_ORDER.find((key) => error.fields[key]) ?? null) : null;
   }
 
   async function submit(event: FormEvent) {
@@ -276,6 +292,7 @@ export function ApplyForm({
           </div>
         </div>
         <button
+          ref={submitRef}
           type="submit"
           aria-disabled={sending || blocked ? true : undefined}
           aria-busy={sending ? true : undefined}

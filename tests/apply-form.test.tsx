@@ -101,14 +101,15 @@ describe("칸", () => {
     const description = document.getElementById(privacy.getAttribute("aria-describedby")!.split(" ")[0])!;
     expect(description.textContent).toContain("동의를 거부할 수 있어요. 다만 동의하지 않으면 신청할 수 없어요.");
   });
-  test("체크 칸 둘레의 넓힌 자리를 눌러도 체크가 바뀌고, 읽히는 이름은 보이는 글과 같다(4-1)", async () => {
+  test("체크 칸 둘레의 넓힌 자리를 눌러도 체크가 바뀌고, 칸마다 label은 보이는 글 하나뿐이다(4-1, 4-2)", async () => {
     const user = setup();
     for (const checkbox of screen.getAllByRole("checkbox") as HTMLInputElement[]) {
-      const hitArea = checkbox.parentElement!.querySelector("label[aria-hidden='true']") as HTMLLabelElement;
-      expect(hitArea.htmlFor).toBe(checkbox.id);
-      expect(hitArea.textContent).toBe("");
-      const visible = document.querySelector(`label[for="${checkbox.id}"]:not([aria-hidden])`)!;
+      // label이 둘이면 첫 label만 읽는 화면 읽기 프로그램이 있다(axe form-field-multiple-labels)
+      expect(checkbox.labels?.length).toBe(1);
+      const visible = checkbox.labels![0];
+      expect(visible.textContent).toBeTruthy();
       expect(screen.getByRole("checkbox", { name: visible.textContent! })).toBe(checkbox);
+      const hitArea = checkbox.parentElement!.querySelector("span[aria-hidden='true']") as HTMLElement;
       const before = checkbox.checked;
       await user.click(hitArea);
       expect(checkbox.checked).toBe(!before);
@@ -166,6 +167,46 @@ describe("칸별 오류 표시", () => {
     expect(screen.getByRole("alert").textContent).toContain("적은 내용을 다시 확인해 주세요.");
     expect(screen.getByText("서버가 본 이름 오류")).toBeTruthy();
     expect(screen.getByLabelText("이름").getAttribute("aria-invalid")).toBe("true");
+  });
+  test("서버가 칸 오류를 보내면 첫 번째 틀린 칸으로 초점을 옮기고, 그 칸은 오류 문구와 이어져 있다(4-2)", async () => {
+    const user = setup();
+    await fillValid(user);
+    await user.click(submitButton());
+    expect(document.activeElement).toBe(submitButton());
+    // 순서는 칸 순서를 따른다. 서버가 회차를 먼저 적어 보내도 이메일이 먼저다.
+    await respond(
+      0,
+      failed(400, "VALIDATION_FAILED", "적은 내용을 다시 확인해 주세요.", {
+        sessionId: "서버가 본 회차 오류",
+        email: "서버가 본 이메일 오류",
+      }),
+    );
+
+    const email = screen.getByLabelText("이메일");
+    expect(document.activeElement).toBe(email);
+    const described = email.getAttribute("aria-describedby")!.split(" ").map((id) => document.getElementById(id)?.textContent);
+    expect(described.join(" ")).toContain("서버가 본 이메일 오류");
+  });
+
+  test("기다리는 동안 다른 칸으로 옮겨 갔으면 늦게 온 칸 오류가 그 초점을 빼앗지 않는다(PR #154 AI 리뷰)", async () => {
+    const user = setup();
+    await fillValid(user);
+    await user.click(submitButton());
+    const name = screen.getByLabelText("이름");
+    await user.click(name);
+    await respond(0, failed(400, "VALIDATION_FAILED", "적은 내용을 다시 확인해 주세요.", { email: "서버가 본 이메일 오류" }));
+
+    expect(document.activeElement).toBe(name);
+    // 문구는 그대로 보인다
+    expect(screen.getByText("서버가 본 이메일 오류")).toBeTruthy();
+  });
+
+  test("칸 오류가 없는 서버 오류는 초점을 옮기지 않는다", async () => {
+    const user = setup();
+    await fillValid(user);
+    await user.click(submitButton());
+    await respond(0, failed(409, "DUPLICATE_APPLICATION", "중복 문구"));
+    expect(document.activeElement).toBe(submitButton());
   });
 });
 
