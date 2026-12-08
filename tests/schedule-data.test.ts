@@ -2,8 +2,12 @@ import { describe, expect, it } from "vitest";
 import { SESSION_CARDS, seatStatus } from "../app/_components/landing/schedule-data";
 
 describe("5구역 회차 카드의 자리 줄(design-landing.md 3장 5구역)", () => {
-  it("신청이 없어도 다른 회차와 같은 꼴로 '0명 신청'이라고 적는다(D76)", () => {
-    expect(seatStatus(30)).toEqual({ text: "0명 신청 · 남은 자리 30", percent: 0, full: false });
+  it("신청이 없으면 '이제 막 열렸어요'로 적고 막대는 비운다(이슈 #174)", () => {
+    expect(seatStatus(30)).toEqual({ text: "이제 막 열렸어요 · 남은 자리 30", percent: 0, full: false });
+  });
+
+  it("한 명이라도 신청하면 신청한 수로 적는다", () => {
+    expect(seatStatus(29)).toEqual({ text: "1명 신청 · 남은 자리 29", percent: (1 / 30) * 100, full: false });
   });
 
   it("신청이 있으면 신청한 수와 남은 자리를 함께 적는다", () => {
