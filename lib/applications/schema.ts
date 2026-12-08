@@ -28,6 +28,9 @@ export const applicationSchema = z.object({
   grade: z.enum(GRADES, { error: "학년을 골라 주세요." }),
   sessionId: z.enum(SESSION_IDS, { error: "진단 회차를 골라 주세요." }),
   agreedToPrivacy: z.literal(true, { error: "개인정보 수집·이용에 동의해야 신청할 수 있어요." }),
+  // 만 14세 이상 확인(D75). 보호자 동의 기능이 없어서 받는다. 개인정보 동의와 따로 검사한다.
+  // 문구는 사용자가 12-08에 정했다. design-landing.md 3장 "6구역 오류 문구" 표에도 들어간다.
+  isAge14OrOver: z.literal(true, { error: "만 14세 이상만 신청할 수 있어요." }),
   agreedToMarketing: z.boolean({ error: "혜택과 소식 메일 동의 값이 올바르지 않아요." }).default(false),
 });
 

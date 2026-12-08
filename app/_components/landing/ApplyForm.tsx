@@ -28,14 +28,31 @@ type Values = {
   email: string;
   grade: string;
   sessionId: string;
+  isAge14OrOver: boolean;
   agreedToPrivacy: boolean;
   agreedToMarketing: boolean;
 };
 
-const EMPTY: Values = { name: "", email: "", grade: "", sessionId: "", agreedToPrivacy: false, agreedToMarketing: false };
+const EMPTY: Values = {
+  name: "",
+  email: "",
+  grade: "",
+  sessionId: "",
+  isAge14OrOver: false,
+  agreedToPrivacy: false,
+  agreedToMarketing: false,
+};
 
 // 틀린 칸으로 초점을 옮길 때의 순서
-const FIELD_ORDER: (keyof Values)[] = ["name", "email", "grade", "sessionId", "agreedToPrivacy", "agreedToMarketing"];
+const FIELD_ORDER: (keyof Values)[] = [
+  "name",
+  "email",
+  "grade",
+  "sessionId",
+  "isAge14OrOver",
+  "agreedToPrivacy",
+  "agreedToMarketing",
+];
 
 // idle: 누를 수 있음, sending: 응답을 기다리는 중, blocked: APPLICATION_CLOSED로 못 누름(D65)
 type Phase = "idle" | "sending" | "blocked";
@@ -256,27 +273,40 @@ export function ApplyForm({
           />
         </div>
         <div className="flex flex-col gap-4 rounded-m bg-surface-band p-5">
+          {/* 만 14세 이상인지 스스로 체크한다. 개인정보 동의 칸과 따로 둔다(D75, design.md 4장 칸 표). */}
           <CheckField
-            name="agreedToPrivacy"
-            label="(필수) 개인정보 수집·이용에 동의합니다"
-            description={
-              <>
-                수집 항목: 이름, 이메일, 학년 · 목적: 진단 회차 안내와 리포트 전달 · 보관 기간: 2027년 2월 28일까지
-                <br />
-                {/* 동의를 거부할 권리와 불이익을 알린다(D50, 개인정보 보호법 제15조 제2항 제4호) */}
-                동의를 거부할 수 있어요. 다만 동의하지 않으면 신청할 수 없어요.
-                <br />
-                이 페이지는 채용 과제용이에요. 적어 주신 내용은 데이터베이스에 저장하지 않아서, 서버가 다시 시작되면
-                사라져요.
-              </>
-            }
-            checked={values.agreedToPrivacy}
-            error={fieldErrors.agreedToPrivacy}
-            onChange={(checked) => update("agreedToPrivacy", checked)}
+            name="isAge14OrOver"
+            label="(필수) 만 14세 이상이에요"
+            checked={values.isAge14OrOver}
+            error={fieldErrors.isAge14OrOver}
+            onChange={(checked) => update("isAge14OrOver", checked)}
             inputRef={(element) => {
-              fieldRefs.current.agreedToPrivacy = element;
+              fieldRefs.current.isAge14OrOver = element;
             }}
           />
+          <div className="border-t border-line-band pt-4">
+            <CheckField
+              name="agreedToPrivacy"
+              label="(필수) 개인정보 수집·이용에 동의합니다"
+              description={
+                <>
+                  수집 항목: 이름, 이메일, 학년 · 목적: 진단 회차 안내와 리포트 전달 · 보관 기간: 2027년 2월 28일까지
+                  <br />
+                  {/* 동의를 거부할 권리와 불이익을 알린다(D50, 개인정보 보호법 제15조 제2항 제4호) */}
+                  동의를 거부할 수 있어요. 다만 동의하지 않으면 신청할 수 없어요.
+                  <br />
+                  이 페이지는 채용 과제용이에요. 적어 주신 내용은 데이터베이스에 저장하지 않아서, 서버가 다시 시작되면
+                  사라져요.
+                </>
+              }
+              checked={values.agreedToPrivacy}
+              error={fieldErrors.agreedToPrivacy}
+              onChange={(checked) => update("agreedToPrivacy", checked)}
+              inputRef={(element) => {
+                fieldRefs.current.agreedToPrivacy = element;
+              }}
+            />
+          </div>
           <div className="border-t border-line-band pt-4">
             <CheckField
               name="agreedToMarketing"

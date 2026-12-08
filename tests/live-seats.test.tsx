@@ -78,6 +78,7 @@ async function fillValid(user: ReturnType<typeof userEvent.setup>, sessionId = "
   await user.type(screen.getByLabelText("이메일"), "student@example.com");
   await user.selectOptions(screen.getByLabelText("학년"), "high2");
   await user.selectOptions(sessionSelect(), sessionId);
+  await user.click(screen.getByRole("checkbox", { name: /만 14세 이상이에요/ }));
   await user.click(screen.getByRole("checkbox", { name: /개인정보/ }));
 }
 

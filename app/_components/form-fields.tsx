@@ -147,7 +147,8 @@ export function SelectField({ label, name, options, value, error, onChange, sele
 export type CheckFieldProps = {
   name: string;
   label: string;
-  description: ReactNode;
+  // 설명이 없는 칸도 있다(만 14세 확인, D75). 없으면 설명 자리를 그리지 않는다.
+  description?: ReactNode;
   checked: boolean;
   error?: string;
   onChange: (checked: boolean) => void;
@@ -174,7 +175,7 @@ export function CheckField({ name, label, description, checked, error, onChange,
             checked={checked}
             onChange={(event) => onChange(event.target.checked)}
             aria-invalid={error ? true : undefined}
-            aria-describedby={error ? `${descriptionId} ${errorId}` : descriptionId}
+            aria-describedby={[description ? descriptionId : null, error ? errorId : null].filter(Boolean).join(" ") || undefined}
             className={`m-0 size-5 accent-brand ${
               error ? "not-focus-visible:outline-2 not-focus-visible:outline-offset-2 not-focus-visible:outline-unread-ink" : ""
             }`}
@@ -185,9 +186,11 @@ export function CheckField({ name, label, description, checked, error, onChange,
           <label htmlFor={id} className="font-bold">
             {label}
           </label>
-          <p id={descriptionId} className="text-ink-muted">
-            {description}
-          </p>
+          {description && (
+            <p id={descriptionId} className="text-ink-muted">
+              {description}
+            </p>
+          )}
         </div>
       </div>
       {error && <FieldError id={errorId} message={error} />}
