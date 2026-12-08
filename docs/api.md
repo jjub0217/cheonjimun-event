@@ -96,7 +96,7 @@ https://cheonjimun-event-three.vercel.app
 
 ## 3. 신청 `POST /api/applications`
 
-신청 하나를 만듭니다. FR-11~FR-16을 맡습니다.
+신청 하나를 만듭니다. FR-11~FR-16을 맡고, 신청 폼 화면의 FR-17~FR-19가 이 응답을 받아 씁니다.
 
 ### 요청 본문
 
@@ -168,7 +168,7 @@ JSON 읽기 → 칸 규칙 → 신청 기간 → 중복 → 정원 → 저장
 
 ## 4. 취소 `POST /api/applications/cancel`
 
-신청 하나를 취소합니다. FR-21~FR-23을 맡습니다. 신청 번호를 주소에 넣는 `DELETE /api/applications/{번호}` 모양을 쓰지 않은 이유는 1장 "개인정보"와 같습니다.
+신청 하나를 취소합니다. FR-21~FR-23을 맡습니다. 신청 번호를 주소에 넣는 `DELETE /api/applications/{번호}` 모양을 쓰지 않은 이유는 이 문서 1장 "요청" 표의 "개인정보" 줄과 같습니다.
 
 ### 요청 본문
 
@@ -268,8 +268,10 @@ sequenceDiagram
             화면-->>학생: 신청 완료 화면과 신청 번호
         else SESSION_FULL
             API-->>화면: 409 SESSION_FULL
+            화면-->>학생: 그 회차를 바로 마감으로 바꾸고 다른 회차 안내
             화면->>API: GET /api/sessions 한 번 더
-            화면-->>학생: 그 회차를 마감으로 바꾸고 다른 회차 안내
+            API-->>화면: 200 remaining
+            화면-->>학생: 다른 회차의 남은 자리를 맞춤(그 회차는 마감 그대로)
         else 그 밖의 오류
             API-->>화면: 400, 409, 500
             화면-->>학생: 오류 문구
