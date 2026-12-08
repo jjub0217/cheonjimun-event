@@ -1,9 +1,26 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Applied } from "./apply-data";
+import appStoreBadge from "./store-badges/app-store-ko.svg";
+import googlePlayBadge from "./store-badges/google-play-ko.png";
 import { sessionWithTime } from "./schedule-data";
+
+// 천지문 앱 주소. 구글 플레이는 과제 메일이 준 주소, 앱스토어는 사용자가 확인한 주소다(12-08).
+// 기기를 가려내지 않고 둘 다 보여 준다. 신청한 기기와 진단받을 기기가 다를 수 있다.
+export const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=camp.visual.cheonjimun&gl=kr";
+export const APP_STORE_URL = "https://apps.apple.com/kr/app/%EC%B2%9C%EC%A7%80%EB%AC%B8/id6813396026";
+// 배지는 두 회사의 한국어 공식 파일을 색과 모양을 바꾸지 않고 쓴다(12-08 사용자 결정, 뱅크샐러드 방식).
+// - 구글: https://play.google.com/intl/en_us/badges/static/images/badges/ko_badge_web_generic.png
+//   그림 위아래에 투명한 띠(250px 중 29px씩)가 있어서, 보이는 배지 높이가 40px이 되게 52px로 그리고 띠만큼 겹친다.
+// - 애플: https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/ko-kr (높이 40px 원본)
+// 두 배지의 보이는 높이를 40px로 맞춘다(구글 규칙: 다른 스토어 배지와 같거나 크게).
+const STORE_LINKS = [
+  { href: PLAY_STORE_URL, label: "구글 플레이에서 천지문 받기", badge: googlePlayBadge, width: 134, height: 52, bleed: true },
+  { href: APP_STORE_URL, label: "앱스토어에서 천지문 받기", badge: appStoreBadge, width: 130, height: 40, bleed: false },
+] as const;
 
 // "복사했어요"를 보여 주는 시간. 다 지나면 "번호 복사하기"로 돌아온다.
 export const COPIED_MS = 2000;
@@ -123,7 +140,35 @@ export function ApplyDone({ applied }: { applied: Applied }) {
 
       <h3 className="mb-4 text-title-l">회차 날짜까지 할 일</h3>
       <ol className="flex list-decimal flex-col gap-3 pl-5 text-body-m text-ink-muted">
-        <li>천지문 앱을 설치해요.</li>
+        {/* 새 탭으로 연다. 번호를 브라우저에 저장하지 않아서(D48) 같은 탭으로 떠났다가 뒤로 오면 번호가 사라졌다
+            (12-08 빌드한 앱에서 확인). 새 탭이라는 것은 화면 읽기 프로그램에 알린다.
+            링크 글자는 한 줄로 묶는다. 360px에서 "천지문 / 받기"로 갈라졌다. */}
+        <li>
+          천지문 앱을 설치해요.
+          {/* 배지만 둔다(배지 아래 문구는 12-08 사용자 결정으로 뺐다). 링크 이름은 배지 alt와 "(새 창으로 열림)"이다.
+              배지 둘레 여백은 배지 높이의 4분의 1(10px) 이상 둔다(구글 규칙). 누르는 자리는 위아래 2px씩 더해 44px. */}
+          <span className="mt-3 flex flex-wrap gap-x-6 gap-y-4">
+            {STORE_LINKS.map((store) => (
+              <a
+                key={store.href}
+                href={store.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex rounded-s py-0.5"
+              >
+                <Image
+                  src={store.badge}
+                  alt={store.label}
+                  width={store.width}
+                  height={store.height}
+                  unoptimized
+                  className={store.bleed ? "-my-1.5 h-[52px] w-auto" : "h-10 w-auto"}
+                />
+                <span className="sr-only">(새 창으로 열림)</span>
+              </a>
+            ))}
+          </span>
+        </li>
         <li>
           신청할 때 적은 이메일과 <strong className="font-bold text-ink">같은 이메일</strong>로 가입해요.
         </li>

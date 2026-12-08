@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { ApplyDone, COPIED_MS } from "@/app/_components/landing/ApplyDone";
+import { APP_STORE_URL, ApplyDone, COPIED_MS, PLAY_STORE_URL } from "@/app/_components/landing/ApplyDone";
 
 // 신청 완료 화면(design-landing.md 3장 "신청 완료 화면", plan.md 3-9).
 
@@ -40,6 +40,26 @@ describe("신청 완료 화면", () => {
     expect(screen.getByText(/신청을 취소할 때 이 번호가 필요해요/)).toBeTruthy();
     expect(screen.getByRole("heading", { name: "취소하려면" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "신청 취소 화면 열기" }).getAttribute("href")).toBe("/cancel");
+  });
+
+  test("앱 설치 줄에 구글 플레이와 앱스토어 배지 링크를 새 탭으로 열리게 두고, 새 창이라는 것을 이름에 알린다(이슈 #196)", () => {
+    expect(PLAY_STORE_URL).toBe("https://play.google.com/store/apps/details?id=camp.visual.cheonjimun&gl=kr");
+    expect(APP_STORE_URL).toBe("https://apps.apple.com/kr/app/%EC%B2%9C%EC%A7%80%EB%AC%B8/id6813396026");
+    const links = [
+      ["구글 플레이에서 천지문 받기(새 창으로 열림)", PLAY_STORE_URL],
+      ["앱스토어에서 천지문 받기(새 창으로 열림)", APP_STORE_URL],
+    ] as const;
+    for (const [name, href] of links) {
+      const link = screen.getByRole("link", { name });
+      expect(link.getAttribute("href")).toBe(href);
+      expect(link.getAttribute("target")).toBe("_blank");
+      expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+      expect(link.closest("li")?.textContent).toMatch(/^천지문 앱을 설치해요\./);
+      // 배지만 두고 링크 이름은 배지 alt에서 온다. 배지 아래 보이는 문구는 없다.
+      const badge = link.querySelector("img");
+      expect(badge?.getAttribute("alt")).toBe(name.replace("(새 창으로 열림)", ""));
+      expect(link.textContent).toBe("(새 창으로 열림)");
+    }
   });
 
   test("취소 안내는 블록 둘로 나누고, 블록마다 핵심 문장 아래에 덧붙임을 작은 회색 글씨로 둔다", () => {
