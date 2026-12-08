@@ -2,7 +2,9 @@ import { SESSION_CAPACITY } from "@/lib/applications/event";
 import { container, primaryButton } from "../ui";
 import { Mascot } from "./Mascot";
 
-// 1구역 첫 화면. 머리말, 큰 제목, 작은 설명, 버튼은 D12 확정 문구 그대로다.
+// 1구역 첫 화면. 머리말과 버튼은 D12 확정 문구 그대로다. 큰 제목은 D73에서 바꿨다.
+// 작은 설명은 D12 원문에서 여러 번 고쳐 지금 문장이 됐다. 바뀐 순서는 decisions.md D12의 덧붙임에 있다
+// (마지막은 서비스가 무엇인지 밝히도록 고친 것, 이슈 #196, 12-08 사용자 결정).
 const SUMMARY = [
   { term: "진단 회차", value: "1월 토요일 세 번" },
   // 정원 숫자는 서버 설정(event.ts)에서 가져온다(#118 AI 리뷰)
