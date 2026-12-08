@@ -185,9 +185,12 @@ export function CancelFlow() {
         <h1 ref={headingRef} tabIndex={-1} className="mb-3 text-display-m">
           이 신청을 취소할까요?
         </h1>
+        {/* 핵심 문장 아래에 덧붙임을 작은 회색 글씨로 둔다. 한 줄에 이어 두면 390px에서 "찰 수 / 있어요"로 꺾였다(12-08). */}
         <p className="mb-8 text-body-m">
-          <strong className="font-bold">취소하면 되돌릴 수 없어요.</strong>{" "}
-          <span className="text-ink-muted">같은 이메일 주소로 다시 신청할 수는 있지만, 다시 신청하는 사이에 자리가 찰 수 있어요.</span>
+          <strong className="font-bold">취소하면 되돌릴 수 없어요.</strong>
+          <span className="mt-1 block text-body-s text-ink-muted">
+            같은 이메일 주소로 다시 신청할 수는 있지만, <span className="whitespace-nowrap">다시 신청하는</span> 사이에 자리가 찰 수 있어요.
+          </span>
         </p>
 
         {/* 입력한 값을 그대로 보여 준다. 서버에 묻지 않는다(12-07 사용자 결정). */}
@@ -291,12 +294,15 @@ export function CancelFlow() {
         <p className="text-body-s">
           <strong className="font-bold">신청 번호를 잃어버렸다면 취소할 수 없어요.</strong>
           <br />
-          신청 번호를 이메일로 보내 드리지 않아서 다시 알려 드릴 방법이 없어요.
+          신청 번호를 이메일로 보내 드리지 않아서 <span className="whitespace-nowrap">다시 알려 드릴</span> 방법이 없어요.
         </p>
       </div>
 
-      <p className="mt-6 text-body-s text-ink-muted">
-        회차를 바꾸는 기능은 없어요. 먼저 취소한 뒤 다시 신청해 주세요. 다시 신청하는 사이에 자리가 찰 수 있어요.
+      {/* 신청 완료 화면 "취소하려면" 상자와 같이 핵심 문장 아래에 덧붙임을 작은 회색 글씨로 둔다(12-08).
+          이 화면의 whitespace-nowrap은 390px에서 "다시 / 신청해", "알려 / 드릴"처럼 한 덩어리 말이 갈라지지 않게 묶는다. */}
+      <p className="mt-6 text-body-s text-ink">
+        회차를 바꾸는 기능은 없어요. 먼저 취소한 뒤 <span className="whitespace-nowrap">다시 신청해 주세요.</span>
+        <span className="block text-caption text-ink-muted">다시 신청하는 사이에 자리가 찰 수 있어요.</span>
       </p>
     </>
   );
