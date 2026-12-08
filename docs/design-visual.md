@@ -521,7 +521,7 @@ background-image: url(data:image/svg+xml,<svg%20xmlns=%27http://www.w3.org/2000/
 | 화면 시안 (화면 여덟, 상태 모음 하나) | https://claude.ai/artifact/JXgcJ1MTh1a1QX3AzsQECM |
 | 디자인 시스템 | https://claude.ai/artifact/4v6B9ciQjTaswvYL7ethq5 |
 
-시안 하나에 화면 여덟 개와 상태 모음 한 개가 들어 있다. 랜딩페이지 오른쪽에 나머지 여덟 개가 세로로 놓여 있다.
+시안 하나에 화면 여덟 개와 상태 모음 한 개가 들어 있다. 랜딩페이지 오른쪽에 나머지 화면 일곱 개와 상태 모음 한 개가 세로로 놓여 있다.
 
 | 이름 | 어느 화면인가 |
 |---|---|
