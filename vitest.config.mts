@@ -10,7 +10,8 @@ export default defineConfig({
     alias: { "server-only": fileURLToPath(new URL("./tests/server-only-stub.ts", import.meta.url)) },
   },
   test: {
-    // 테스트 대상이 서버 코드(API, 검사 규칙)라 브라우저 흉내(jsdom) 없이 Node 환경에서 돌린다
+    // 기본은 Node 환경이다. 서버 코드(API, 검사 규칙) 테스트는 그대로 돌고, 화면 테스트(.tsx)는
+    // 파일 맨 위 `// @vitest-environment jsdom`으로 그 파일만 브라우저 흉내 환경(jsdom)에서 돈다.
     environment: "node",
   },
 });
