@@ -30,7 +30,8 @@ export function ScheduleSection() {
               </>
             }
           />
-          <Fact term="대상" detail="고1, 고2, 고3" />
+          {/* 12월에 읽으면 지금 고3도 대상으로 읽혀서, 신청 폼 학년 도움말과 같은 기준을 밝힌다(D74, 12-08 사용자 결정) */}
+          <Fact term="대상" detail="2027년 3월 기준 고1, 고2, 고3" />
           <Fact term="준비물" detail="천지문 앱을 설치한 기기, 방해받지 않고 집중할 수 있는 80분" />
         </dl>
       </div>

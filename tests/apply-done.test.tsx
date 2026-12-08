@@ -42,6 +42,18 @@ describe("신청 완료 화면", () => {
     expect(screen.getByRole("link", { name: "신청 취소 화면 열기" }).getAttribute("href")).toBe("/cancel");
   });
 
+  test("취소 안내는 블록 둘로 나누고, 블록마다 핵심 문장 아래에 덧붙임을 작은 회색 글씨로 둔다", () => {
+    const box = screen.getByRole("heading", { name: "취소하려면" }).parentElement!;
+    const blocks = [...box.querySelectorAll("p")].map((p) => [
+      p.firstChild?.textContent?.trim(),
+      p.querySelector("span.text-caption.text-ink-muted")?.textContent,
+    ]);
+    expect(blocks).toEqual([
+      ["2027년 1월 6일까지 신청 취소 화면에서 취소할 수 있어요.", "신청 번호와 신청할 때 적은 이메일 주소가 필요해요."],
+      ["회차를 바꾸려면 먼저 취소한 뒤 다시 신청해 주세요.", "다시 신청하는 사이에 자리가 찰 수 있어요."],
+    ]);
+  });
+
   test("번호 복사하기를 누르면 번호를 복사하고 잠깐 복사했어요로 바꿨다가 되돌린다", async () => {
     const writeText = vi.fn(() => Promise.resolve());
     setClipboard(writeText);
@@ -56,6 +68,25 @@ describe("신청 완료 화면", () => {
     });
     expect(screen.getByRole("button", { name: COPY })).toBeTruthy();
     expect(screen.getByRole("status").textContent).toBe("");
+  });
+
+  test("두 상태의 글을 버튼 안에 늘 함께 두고, 지금 아닌 쪽만 숨겨 버튼 너비가 바뀌지 않게 한다(이슈 #180)", async () => {
+    setClipboard(vi.fn(() => Promise.resolve()));
+    const button = screen.getByRole("button", { name: COPY });
+    // 버튼 너비는 두 글 가운데 긴 쪽이 정한다. 그래서 두 글이 상태와 상관없이 늘 버튼 안에 있어야 한다.
+    const labels = () =>
+      [...button.children].map((span) => [span.textContent, span.getAttribute("aria-hidden"), span.classList.contains("invisible")]);
+    expect(labels()).toEqual([
+      [COPY, null, false],
+      [COPIED, "true", true],
+    ]);
+
+    await click(button);
+    expect(screen.getByRole("button", { name: COPIED })).toBe(button);
+    expect(labels()).toEqual([
+      [COPY, "true", true],
+      [COPIED, null, false],
+    ]);
   });
 
   test("브라우저가 복사를 막으면 직접 복사하라는 안내를 보여 준다", async () => {

@@ -36,16 +36,24 @@ const FAQS: { question: string; answer: ReactNode }[] = [
   },
   {
     question: "회차를 바꾸거나 신청을 취소할 수 있나요?",
+    // 신청 완료 화면의 "취소하려면" 상자와 같은 두 블록 모양이다. 핵심 문장 아래에 덧붙임을 작은 회색 글씨로 둔다(12-08 사용자 요청).
     answer: (
-      <>
-        2027년 1월 6일까지는{" "}
-        <Link href="/cancel" className="font-bold text-ink underline underline-offset-4">
-          신청 취소 화면
-        </Link>
-        에서 취소할 수 있어요. 신청 완료 화면에 나온 신청 번호와 신청할 때 적은 이메일 주소가 필요해요.
-        <br />
-        회차를 바꾸려면 먼저 취소한 뒤 다시 신청해 주세요. 다시 신청하는 사이에 자리가 찰 수 있어요.
-      </>
+      <span className="flex flex-col gap-3">
+        <span className="block text-ink">
+          2027년 1월 6일까지는{" "}
+          <Link href="/cancel" className="font-bold text-ink underline underline-offset-4">
+            신청 취소 화면
+          </Link>
+          에서 취소할 수 있어요.
+          <span className="block text-caption text-ink-muted">
+            신청 완료 화면에 나온 신청 번호와 신청할 때 적은 이메일 주소가 필요해요.
+          </span>
+        </span>
+        <span className="block text-ink">
+          회차를 바꾸려면 먼저 취소한 뒤 다시 신청해 주세요.
+          <span className="block text-caption text-ink-muted">다시 신청하는 사이에 자리가 찰 수 있어요.</span>
+        </span>
+      </span>
     ),
   },
 ];

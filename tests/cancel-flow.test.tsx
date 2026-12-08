@@ -27,6 +27,11 @@ async function toConfirm(user: ReturnType<typeof userEvent.setup>, id = ID, emai
   await user.click(screen.getByRole("button", { name: "다음" }));
 }
 
+// 줄이 갈라지지 않게 말을 span으로 묶어 둔 문장도 화면 글 전체에서 한 문장으로 찾는다
+function sentence(text: string) {
+  return document.body.textContent?.replace(/\s+/g, " ").includes(text);
+}
+
 function cancelButton() {
   return screen.getByRole("button", { name: new RegExp(`${CANCEL_LABEL}|${SENDING_LABEL}`) });
 }
@@ -48,6 +53,27 @@ afterEach(() => {
 });
 
 describe("입력", () => {
+  test("첫 안내는 문장마다 줄을 바꾼다(12-08 사용자 요청)", () => {
+    setup();
+    const intro = screen.getByText("두 정보가 모두 일치해야 취소할 수 있어요.", { exact: false });
+    const lines = intro.innerHTML.split("<br>").map((line) => line.replace(/<!--.*?-->/g, "").trim());
+    expect(lines).toEqual([
+      "신청 완료 화면에 나온 신청 번호와 신청할 때 적은 이메일 주소를 입력해 주세요.",
+      "두 정보가 모두 일치해야 취소할 수 있어요.",
+    ]);
+  });
+
+  test("번호 분실 안내와 회차 변경 안내는 신청 완료 화면, 자주 묻는 질문과 같은 낱말을 쓴다(12-08 사용자 결정)", () => {
+    setup();
+    expect(sentence("신청 번호를 이메일로 보내 드리지 않아서 다시 알려 드릴 방법이 없어요.")).toBeTruthy();
+    // 회차 변경 안내는 핵심 문장 아래에 덧붙임을 작은 회색 글씨로 둔다
+    const note = screen.getByText("다시 신청하는 사이에 자리가 찰 수 있어요.");
+    expect(note.className).toContain("text-caption");
+    expect(note.parentElement?.textContent?.replace(note.textContent!, "").trim()).toBe(
+      "회차를 바꾸는 기능은 없어요. 먼저 취소한 뒤 다시 신청해 주세요.",
+    );
+  });
+
   test("신청 번호와 이메일 칸은 aria-required로 알리고, HTML required는 쓰지 않는다(이슈 #178)", () => {
     setup();
     for (const label of ["신청 번호", "이메일"]) {
@@ -92,6 +118,12 @@ describe("확인", () => {
     expect(screen.getByText(ID)).toBeTruthy();
     expect(screen.getByText("student@example.com")).toBeTruthy();
     expect(fake.fetchMock).not.toHaveBeenCalled();
+  });
+
+  test("확인 화면 설명은 신청 완료 화면, 자주 묻는 질문과 같은 낱말을 쓴다(12-08 사용자 결정)", async () => {
+    const user = setup();
+    await toConfirm(user);
+    expect(sentence("같은 이메일 주소로 다시 신청할 수는 있지만, 다시 신청하는 사이에 자리가 찰 수 있어요.")).toBeTruthy();
   });
 
   test("돌아가기를 누르면 입력한 값이 그대로 남는다(D54)", async () => {
