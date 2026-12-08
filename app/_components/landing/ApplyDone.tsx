@@ -1,17 +1,25 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Applied } from "./apply-data";
+import appStoreBadge from "./store-badges/app-store-ko.svg";
+import googlePlayBadge from "./store-badges/google-play-ko.png";
 import { sessionWithTime } from "./schedule-data";
 
 // 천지문 앱 주소. 구글 플레이는 과제 메일이 준 주소, 앱스토어는 사용자가 확인한 주소다(12-08).
 // 기기를 가려내지 않고 둘 다 보여 준다. 신청한 기기와 진단받을 기기가 다를 수 있다.
 export const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=camp.visual.cheonjimun&gl=kr";
 export const APP_STORE_URL = "https://apps.apple.com/kr/app/%EC%B2%9C%EC%A7%80%EB%AC%B8/id6813396026";
+// 배지는 두 회사의 한국어 공식 파일을 색과 모양을 바꾸지 않고 쓴다(12-08 사용자 결정, 뱅크샐러드 방식).
+// - 구글: https://play.google.com/intl/en_us/badges/static/images/badges/ko_badge_web_generic.png
+//   그림 위아래에 투명한 띠(250px 중 29px씩)가 있어서, 보이는 배지 높이가 40px이 되게 52px로 그리고 띠만큼 겹친다.
+// - 애플: https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/ko-kr (높이 40px 원본)
+// 두 배지의 보이는 높이를 40px로 맞춘다(구글 규칙: 다른 스토어 배지와 같거나 크게).
 const STORE_LINKS = [
-  { href: PLAY_STORE_URL, label: "구글 플레이에서 천지문 받기" },
-  { href: APP_STORE_URL, label: "앱스토어에서 천지문 받기" },
+  { href: PLAY_STORE_URL, label: "구글 플레이에서 천지문 받기", badge: googlePlayBadge, width: 134, height: 52, bleed: true },
+  { href: APP_STORE_URL, label: "앱스토어에서 천지문 받기", badge: appStoreBadge, width: 130, height: 40, bleed: false },
 ] as const;
 
 // "복사했어요"를 보여 주는 시간. 다 지나면 "번호 복사하기"로 돌아온다.
@@ -137,17 +145,29 @@ export function ApplyDone({ applied }: { applied: Applied }) {
             링크 글자는 한 줄로 묶는다. 360px에서 "천지문 / 받기"로 갈라졌다. */}
         <li>
           천지문 앱을 설치해요.
-          <span className="mt-1 flex flex-wrap gap-x-5 gap-y-1">
+          {/* 배지와 아래 문구를 한 링크로 묶는다. 배지는 alt=""로 두고 링크 이름은 문구 하나만 읽힌다.
+              배지 둘레 여백은 배지 높이의 4분의 1(10px) 이상 둔다(구글 규칙). */}
+          <span className="mt-3 flex flex-wrap gap-x-6 gap-y-4">
             {STORE_LINKS.map((store) => (
               <a
                 key={store.href}
                 href={store.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-bold whitespace-nowrap text-ink underline underline-offset-4"
+                className="flex flex-col items-start gap-1.5 rounded-s"
               >
-                {store.label}
-                <span className="sr-only">(새 창으로 열림)</span>
+                <Image
+                  src={store.badge}
+                  alt=""
+                  width={store.width}
+                  height={store.height}
+                  unoptimized
+                  className={store.bleed ? "-my-1.5 h-[52px] w-auto" : "h-10 w-auto"}
+                />
+                <span className="text-caption text-ink-muted">
+                  {store.label}
+                  <span className="sr-only">(새 창으로 열림)</span>
+                </span>
               </a>
             ))}
           </span>

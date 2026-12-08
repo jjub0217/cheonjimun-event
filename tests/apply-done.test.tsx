@@ -42,7 +42,7 @@ describe("신청 완료 화면", () => {
     expect(screen.getByRole("link", { name: "신청 취소 화면 열기" }).getAttribute("href")).toBe("/cancel");
   });
 
-  test("앱 설치 줄에 구글 플레이와 앱스토어 링크를 새 탭으로 열리게 두고, 새 창이라는 것을 이름에 알린다(이슈 #196)", () => {
+  test("앱 설치 줄에 구글 플레이와 앱스토어 배지 링크를 새 탭으로 열리게 두고, 새 창이라는 것을 이름에 알린다(이슈 #196)", () => {
     expect(PLAY_STORE_URL).toBe("https://play.google.com/store/apps/details?id=camp.visual.cheonjimun&gl=kr");
     expect(APP_STORE_URL).toBe("https://apps.apple.com/kr/app/%EC%B2%9C%EC%A7%80%EB%AC%B8/id6813396026");
     const links = [
@@ -55,6 +55,9 @@ describe("신청 완료 화면", () => {
       expect(link.getAttribute("target")).toBe("_blank");
       expect(link.getAttribute("rel")).toBe("noopener noreferrer");
       expect(link.closest("li")?.textContent).toMatch(/^천지문 앱을 설치해요\./);
+      // 배지 그림은 이름에 섞이지 않게 alt=""로 둔다. 링크 이름은 아래 문구 하나만 읽힌다.
+      const badge = link.querySelector("img");
+      expect(badge?.getAttribute("alt")).toBe("");
     }
   });
 
