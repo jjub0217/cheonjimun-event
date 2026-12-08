@@ -5,8 +5,14 @@ import { useEffect, useRef, useState } from "react";
 import type { Applied } from "./apply-data";
 import { sessionWithTime } from "./schedule-data";
 
-// 천지문 앱 구글 플레이 주소(과제 메일이 준 주소). 아이폰 앱은 확인하지 않아 이 링크 하나만 둔다(12-08).
+// 천지문 앱 주소. 구글 플레이는 과제 메일이 준 주소, 앱스토어는 사용자가 확인한 주소다(12-08).
+// 기기를 가려내지 않고 둘 다 보여 준다. 신청한 기기와 진단받을 기기가 다를 수 있다.
 export const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=camp.visual.cheonjimun&gl=kr";
+export const APP_STORE_URL = "https://apps.apple.com/kr/app/%EC%B2%9C%EC%A7%80%EB%AC%B8/id6813396026";
+const STORE_LINKS = [
+  { href: PLAY_STORE_URL, label: "구글 플레이에서 천지문 받기" },
+  { href: APP_STORE_URL, label: "앱스토어에서 천지문 받기" },
+] as const;
 
 // "복사했어요"를 보여 주는 시간. 다 지나면 "번호 복사하기"로 돌아온다.
 export const COPIED_MS = 2000;
@@ -130,15 +136,21 @@ export function ApplyDone({ applied }: { applied: Applied }) {
             (12-08 빌드한 앱에서 확인). 새 탭이라는 것은 화면 읽기 프로그램에 알린다.
             링크 글자는 한 줄로 묶는다. 360px에서 "천지문 / 받기"로 갈라졌다. */}
         <li>
-          천지문 앱을 설치해요.{" "}
-          <a
-            href={PLAY_STORE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-bold whitespace-nowrap text-ink underline underline-offset-4"
-          >
-            구글 플레이에서 천지문 받기<span className="sr-only">(새 창으로 열림)</span>
-          </a>
+          천지문 앱을 설치해요.
+          <span className="mt-1 flex flex-wrap gap-x-5 gap-y-1">
+            {STORE_LINKS.map((store) => (
+              <a
+                key={store.href}
+                href={store.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold whitespace-nowrap text-ink underline underline-offset-4"
+              >
+                {store.label}
+                <span className="sr-only">(새 창으로 열림)</span>
+              </a>
+            ))}
+          </span>
         </li>
         <li>
           신청할 때 적은 이메일과 <strong className="font-bold text-ink">같은 이메일</strong>로 가입해요.
