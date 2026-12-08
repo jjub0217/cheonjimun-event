@@ -36,6 +36,7 @@
 | refactor | 동작은 그대로, 구조만 정리 | refactor/12--split-service |
 | docs | 문서만 고침 | docs/2--day1-decisions |
 | chore | 빌드, CI/CD, 의존성, 저장소 설정 | chore/1--github-templates |
+| test | 테스트만 더하거나 고침 | test/80--concurrent-signup |
 
 - **화면을 바꾸는 작업은 `docs/`, `chore/`로 만들지 않는다**(미리보기 배포가 없다. D62).
 
@@ -116,18 +117,18 @@
 AI 리뷰 작업은 글 파일 전체를 **한 파일 30,000바이트까지만** 함께 보낸다. 그보다 큰 파일은 바뀐 부분만 본다. 그래서 그 파일 **안에서** 두 곳이 어긋나는 것을 구조적으로 못 본다.
 
 ```
-decisions.md       248,242바이트   8.3배    ← 전체를 못 봄
+decisions.md       248,656바이트   8.3배    ← 전체를 못 봄
 design-landing.md   49,159바이트   1.6배    ← 전체를 못 봄
-design-visual.md    57,299바이트   1.9배    ← 전체를 못 봄
-design.md           38,109바이트   1.3배    ← 전체를 못 봄
-plan.md             34,479바이트   1.1배    ← 전체를 못 봄
-sessions.md          9,497바이트           전체를 봄
+design-visual.md    57,387바이트   1.9배    ← 전체를 못 봄
+design.md           38,092바이트   1.3배    ← 전체를 못 봄
+plan.md             34,890바이트   1.2배    ← 전체를 못 봄
+sessions.md          9,454바이트           전체를 봄
 conventions.md     이 파일 자신            전체를 봄
 ```
 
 **"전체를 봄"은 그 파일 하나만 고칠 때다.** 30,000 이하 파일 여럿을 한 PR에서 고쳐 합계가 50,000을 넘으면 뒤쪽 파일은 전체가 가지 않는다(아래 "터미널 리뷰를 언제 돌리나"). 이슈 #116의 PR에서 `plan.md`와 이 파일을 함께 고쳐 `plan.md`가 전체로 가지 않았다(AI 리뷰가 짚음).
 
-2026-12-07에 `wc -c`로 잰 값이고, **줄마다 그 파일을 고친 PR을 올리기 전에 다시 잰다.** 마지막으로 잰 때는 `design-visual.md`가 이슈 #116의 PR(PR #115 머지 뒤), `design.md`가 이슈 #125의 PR, `design-landing.md`가 이슈 #109의 PR(PR #107 머지 뒤), `decisions.md`와 `plan.md`가 이슈 #125의 PR이다. 다시 재지 않고 올려 값이 틀린 일이 12-07에 여러 번 있었다. **`conventions.md` 줄에는 숫자를 적지 않는다.** 이 파일 자신이라 규칙을 고칠 때마다 바뀌어, 적은 숫자가 바로 틀린다.
+2026-12-08에 `wc -c`로 잰 값이고, **줄마다 그 파일을 고친 PR을 올리기 전에 다시 잰다.** 마지막으로 잰 때는 `design-landing.md`, `design-visual.md`, `design.md`, `decisions.md`, `plan.md`, `sessions.md` 모두 이슈 #129의 PR이다. 다시 재지 않고 올려 값이 틀린 일이 12-07에 여러 번 있었다. **`conventions.md` 줄에는 숫자를 적지 않는다.** 이 파일 자신이라 규칙을 고칠 때마다 바뀌어, 적은 숫자가 바로 틀린다.
 
 지금 값이 필요하면 이렇게 잰다.
 
