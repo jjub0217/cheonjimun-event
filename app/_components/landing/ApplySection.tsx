@@ -5,7 +5,7 @@ import { sectionPadding } from "../ui";
 import { LiveApplySlot } from "./LiveApplySlot";
 import { Mascot } from "./Mascot";
 
-// 6구역 신청 폼 자리(design-landing.md 3장 6구역). 머리글과 첫 화면 버튼이 id="apply"로 내려온다.
+// 6구역 신청 폼 자리(design-landing.md 3장 6구역). 헤더와 첫 화면 버튼이 id="apply"로 내려온다.
 export function ApplySection() {
   return (
     // 구역 이름은 이 구역의 용도라 늘 "무료 실전 진단 신청"으로 둔다. 신청을 마쳐도 바꾸지 않는다.

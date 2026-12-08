@@ -10,7 +10,7 @@ import {
 
 // 3구역 리포트 미리보기. 페이지에서 유일하게 어두운 구역이다(design-visual.md 2장).
 // data-zone="dark"가 붙은 곳 안에서는 초점 테두리가 focus-brand로 바뀐다(globals.css).
-// 어두운 면에서는 그림자를 쓰지 않고 면의 밝기 차이(focus-surface, focus-surface-raised)로 층을 나눈다.
+// 어두운 배경에서는 그림자를 쓰지 않고 배경의 밝기 차이(focus-surface, focus-surface-raised)로 층을 나눈다.
 export function ReportPreview() {
   return (
     <section aria-labelledby="report-heading" data-zone="dark" className="bg-focus-surface">

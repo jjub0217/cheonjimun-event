@@ -3,7 +3,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 import { SiteFooter } from "@/app/_components/landing/SiteFooter";
 
-// 바닥글 깃허브 저장소 링크(D33, plan.md 4-2)
+// 푸터 깃허브 저장소 링크(D33, plan.md 4-2)
 
 afterEach(cleanup);
 
