@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { ApplyDone, COPIED_MS } from "@/app/_components/landing/ApplyDone";
+import { ApplyDone, COPIED_MS, PLAY_STORE_URL } from "@/app/_components/landing/ApplyDone";
 
 // 신청 완료 화면(design-landing.md 3장 "신청 완료 화면", plan.md 3-9).
 
@@ -40,6 +40,15 @@ describe("신청 완료 화면", () => {
     expect(screen.getByText(/신청을 취소할 때 이 번호가 필요해요/)).toBeTruthy();
     expect(screen.getByRole("heading", { name: "취소하려면" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "신청 취소 화면 열기" }).getAttribute("href")).toBe("/cancel");
+  });
+
+  test("앱 설치 줄에 구글 플레이 링크를 새 탭으로 열리게 두고, 새 창이라는 것을 이름에 알린다(이슈 #196)", () => {
+    const link = screen.getByRole("link", { name: "구글 플레이에서 천지문 받기(새 창으로 열림)" });
+    expect(PLAY_STORE_URL).toBe("https://play.google.com/store/apps/details?id=camp.visual.cheonjimun&gl=kr");
+    expect(link.getAttribute("href")).toBe(PLAY_STORE_URL);
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+    expect(link.closest("li")?.textContent).toMatch(/^천지문 앱을 설치해요\. 구글 플레이에서 천지문 받기/);
   });
 
   test("취소 안내는 블록 둘로 나누고, 블록마다 핵심 문장 아래에 덧붙임을 작은 회색 글씨로 둔다", () => {

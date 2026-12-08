@@ -46,7 +46,9 @@ export function Hero() {
             내 비문학 읽기를 점검해요
           </h1>
           <p className="mb-8 max-w-[30em] text-body-l text-ink-muted">
-            수능과 같은 80분 동안 여러 비문학 지문을 풀고, 문제마다 정답의 근거가 되는 문단을 실제로 읽었는지 확인해요.
+            {/* 첫 화면에서 서비스가 무엇인지 알 수 있게 앱 이름과 하는 일을 밝힌다(평가 기준 2번, 12-08 사용자 결정) */}
+            시선추적 학습 앱 천지문으로 수능과 같은 80분 동안 비문학 지문을 풀고, 문제마다 정답의 근거가 되는 문단을 실제로
+            읽었는지 확인해요.
           </p>
           <a href="#apply" className={`${primaryButton} min-h-14 gap-3 px-8 text-title-m shadow-button`}>
             무료 실전 진단 신청하기

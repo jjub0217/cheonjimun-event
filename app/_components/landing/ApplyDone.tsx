@@ -5,6 +5,9 @@ import { useEffect, useRef, useState } from "react";
 import type { Applied } from "./apply-data";
 import { sessionWithTime } from "./schedule-data";
 
+// 천지문 앱 구글 플레이 주소(과제 메일이 준 주소). 아이폰 앱은 확인하지 않아 이 링크 하나만 둔다(12-08).
+export const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=camp.visual.cheonjimun&gl=kr";
+
 // "복사했어요"를 보여 주는 시간. 다 지나면 "번호 복사하기"로 돌아온다.
 export const COPIED_MS = 2000;
 const COPY_FAILED_MESSAGE = "복사하지 못했어요. 번호를 길게 누르거나 끌어서 직접 복사해 주세요.";
@@ -123,7 +126,20 @@ export function ApplyDone({ applied }: { applied: Applied }) {
 
       <h3 className="mb-4 text-title-l">회차 날짜까지 할 일</h3>
       <ol className="flex list-decimal flex-col gap-3 pl-5 text-body-m text-ink-muted">
-        <li>천지문 앱을 설치해요.</li>
+        {/* 새 탭으로 연다. 번호를 브라우저에 저장하지 않아서(D48) 같은 탭으로 떠났다가 뒤로 오면 번호가 사라졌다
+            (12-08 빌드한 앱에서 확인). 새 탭이라는 것은 화면 읽기 프로그램에 알린다.
+            링크 글자는 한 줄로 묶는다. 360px에서 "천지문 / 받기"로 갈라졌다. */}
+        <li>
+          천지문 앱을 설치해요.{" "}
+          <a
+            href={PLAY_STORE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-bold whitespace-nowrap text-ink underline underline-offset-4"
+          >
+            구글 플레이에서 천지문 받기<span className="sr-only">(새 창으로 열림)</span>
+          </a>
+        </li>
         <li>
           신청할 때 적은 이메일과 <strong className="font-bold text-ink">같은 이메일</strong>로 가입해요.
         </li>
