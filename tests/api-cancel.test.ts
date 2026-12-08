@@ -14,6 +14,7 @@ const application = {
   grade: "high2",
   sessionId: "2027-01-09",
   agreedToPrivacy: true,
+  isAge14OrOver: true,
 };
 
 type PostHandler = (request: Request) => Promise<Response>;

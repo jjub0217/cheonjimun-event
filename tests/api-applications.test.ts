@@ -14,6 +14,7 @@ const valid = {
   grade: "high2",
   sessionId: "2027-01-09",
   agreedToPrivacy: true,
+  isAge14OrOver: true,
   agreedToMarketing: false,
 };
 
@@ -93,6 +94,15 @@ describe("POST /api/applications", () => {
     it("개인정보 동의를 하지 않으면 agreedToPrivacy 칸 오류", async () => {
       const error = await expectError(await post({ ...valid, agreedToPrivacy: false }), 400, "VALIDATION_FAILED");
       expect(Object.keys(error.fields)).toEqual(["agreedToPrivacy"]);
+    });
+
+    it.each([
+      ["false", false],
+      ["없음", undefined],
+    ])("만 14세 이상 확인이 %s이면 isAge14OrOver 칸 오류(D75)", async (_, isAge14OrOver) => {
+      const error = await expectError(await post({ ...valid, isAge14OrOver }), 400, "VALIDATION_FAILED");
+      expect(Object.keys(error.fields)).toEqual(["isAge14OrOver"]);
+      expect(typeof error.fields.isAge14OrOver).toBe("string");
     });
 
     it("없는 회차는 sessionId 칸 오류", async () => {
