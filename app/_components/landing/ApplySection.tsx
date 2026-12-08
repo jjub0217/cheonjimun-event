@@ -1,10 +1,8 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { applicationService, getApplicationPeriodStatus } from "@/lib/applications/service";
-import { AlertIcon } from "../AlertIcon";
 import { sectionPadding } from "../ui";
-import { ApplyForm } from "./ApplyForm";
-import { applySlot } from "./apply-data";
+import { LiveApplySlot } from "./LiveApplySlot";
 import { Mascot } from "./Mascot";
 
 // 6구역 신청 폼 자리(design-landing.md 3장 6구역). 머리글과 첫 화면 버튼이 id="apply"로 내려온다.
@@ -22,24 +20,13 @@ export function ApplySection() {
 
 async function LiveApply() {
   await connection();
-  const remaining = applicationService.countRemainingSeats();
-  const slot = applySlot(getApplicationPeriodStatus(new Date()), remaining);
-
+  const initial = {
+    period: getApplicationPeriodStatus(new Date()),
+    remaining: applicationService.countRemainingSeats(),
+  };
   // 기간 밖이거나 세 회차가 모두 마감이면 폼 대신 안내 한 줄만 그린다(D28, D41).
-  // 모양은 폼 위쪽 오류 문구와 같고 글자만 17px로 키운다(design-visual.md 10장).
-  if (slot.kind === "notice") {
-    return (
-      <>
-        <Title className="mb-6" />
-        <div className="flex items-start gap-3.5 rounded-l border border-unread-line bg-unread-surface px-6 py-7">
-          <AlertIcon className="mt-1 size-5.5 flex-none" />
-          <p className="text-title-m">{slot.message}</p>
-        </div>
-      </>
-    );
-  }
-
-  return <ApplyForm remaining={remaining} intro={<Intro />} />;
+  // 브라우저가 GET /api/sessions로 다시 읽은 값에 따라 폼과 안내가 바뀐다(D67, LiveApplySlot.tsx).
+  return <LiveApplySlot initial={initial} intro={<Intro />} noticeTitle={<Title className="mb-6" />} />;
 }
 
 function Intro() {

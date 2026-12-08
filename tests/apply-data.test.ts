@@ -64,7 +64,20 @@ describe("응답 읽기", () => {
     const error = readFormError({
       error: { code: "VALIDATION_FAILED", message: "서버 문구", fields: { email: "칸 문구" } },
     });
-    expect(error).toEqual({ message: "서버 문구", fields: { email: "칸 문구" }, blocksButton: false });
+    expect(error).toEqual({
+      message: "서버 문구",
+      fields: { email: "칸 문구" },
+      blocksButton: false,
+      sessionFull: false,
+    });
+  });
+
+  test("SESSION_FULL만 회차 마감 표시를 켠다(D68)", () => {
+    const codes = ["INVALID_JSON", "VALIDATION_FAILED", "DUPLICATE_APPLICATION", "APPLICATION_CLOSED", "INTERNAL_ERROR"];
+    for (const code of codes) {
+      expect(readFormError({ error: { code, message: "m" } }).sessionFull).toBe(false);
+    }
+    expect(readFormError({ error: { code: "SESSION_FULL", message: "m" } }).sessionFull).toBe(true);
   });
 
   test("APPLICATION_CLOSED만 버튼을 막는다(D65)", () => {
