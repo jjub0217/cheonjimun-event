@@ -59,11 +59,13 @@ export function ProblemSection() {
       <p className="mb-10 max-w-[34em] text-body-l text-ink-muted">
         채점표에는 O와 X만 남아요. 그래서 다음 시험에서 무엇을 바꿔야 하는지가 보이지 않아요.
       </p>
-      <ul className="flex flex-wrap gap-5">
+      {/* 1024px 미만은 카드 셋을 한 줄에 하나씩 세로로, 1024px 이상은 세 장을 한 줄에 둔다.
+          전에는 폭에 따라 2장과 1장으로 갈라졌다(2-6 캡처 뒤 사용자 요청). */}
+      <ul className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         {PROBLEMS.map((problem) => (
           <li
             key={problem.title}
-            className="min-w-0 flex-[1_1_280px] rounded-l border border-line bg-surface-card px-6 py-8"
+            className="min-w-0 rounded-l border border-line bg-surface-card px-6 py-8"
           >
             <span className={`mb-4 inline-flex size-14 items-center justify-center rounded-m ${problem.tile}`}>
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
