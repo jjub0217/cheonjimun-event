@@ -27,7 +27,7 @@ export function CheckField({ name, label, description, detailsLabel, checked, er
   const collapsible = Boolean(description && detailsLabel);
   return (
     <div>
-      <div className="flex gap-3">
+      <div className="relative flex gap-3">
         {/* 네모는 20px이지만 누르는 자리는 44px로 넓힌다(10장). 네모 둘레에 겹친 빈 자리를 누르면 네모를 누른 것과 같다.
             빈 자리를 label로 두지 않는다. 칸 하나에 label이 둘이면 첫 label만 읽는 화면 읽기 프로그램이 있어서,
             앞에 오는 빈 label 때문에 칸 이름이 비어 읽힌다(4-2 axe 점검에서 찾음). 글쇠로는 네모 자체로 간다. */}
@@ -50,8 +50,9 @@ export function CheckField({ name, label, description, detailsLabel, checked, er
           <span aria-hidden="true" className="absolute -inset-3" onClick={() => document.getElementById(id)?.click()} />
         </span>
         <div className="min-w-0 flex-1 text-body-s">
-          <label htmlFor={id} className="font-bold">
-            {label}
+          {/* 펼치기 버튼이 있으면 칸 이름이 버튼 밑으로 들어가지 않게 오른쪽을 비운다. 설명은 버튼 밑까지 넓게 쓴다. */}
+          <label htmlFor={id} className={`block font-bold ${collapsible ? "pr-8" : ""}`}>
+            {keepDottedWords(label)}
           </label>
           {description && (
             <p id={descriptionId} hidden={collapsible && !open} className="text-ink-muted">
@@ -61,14 +62,14 @@ export function CheckField({ name, label, description, detailsLabel, checked, er
         </div>
         {collapsible && (
           // 체크 칸과 따로 된 버튼이다. 눌러도 체크는 바뀌지 않고, 칸 이름을 눌러도 펼쳐지지 않는다.
-          // 누르는 자리는 44px이고, 위아래와 오른쪽으로 겹쳐 칸 줄 높이는 그대로 둔다.
+          // 누르는 자리는 44px이고, 칸 이름 첫 줄 오른쪽 끝에 겹쳐 두어 줄 높이는 그대로 둔다.
           <button
             type="button"
             aria-expanded={open}
             aria-controls={descriptionId}
             aria-label={detailsLabel}
             onClick={() => setOpen((value) => !value)}
-            className="-my-3 -mr-3 flex size-11 flex-none items-center justify-center rounded-s text-ink-muted"
+            className="absolute -top-3 -right-3 flex size-11 items-center justify-center rounded-s text-ink-muted"
           >
             {/* 접혔을 때 오른쪽, 펼치면 아래를 가리킨다 */}
             <svg
@@ -88,5 +89,19 @@ export function CheckField({ name, label, description, detailsLabel, checked, er
       {/* 오류 문구는 설명이 접혀 있어도 늘 보인다 */}
       {error && <FieldError id={errorId} message={error} />}
     </div>
+  );
+}
+
+// "수집·이용에"처럼 가운뎃점이 든 낱말은 점 앞뒤에서 줄이 꺾이지 않게 묶는다(360px에서 "수집 / ·이용에"로 꺾였음).
+// 읽히는 이름은 그대로다.
+function keepDottedWords(text: string): ReactNode {
+  return text.split(/(\S*·\S*)/).map((part, index) =>
+    part.includes("·") ? (
+      <span key={index} className="whitespace-nowrap">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
   );
 }
