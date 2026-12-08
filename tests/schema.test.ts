@@ -130,7 +130,8 @@ describe("신청 입력값 규칙", () => {
 
   describe("광고 메일 수신 동의", () => {
     it("보내지 않으면 false로 본다", () => {
-      const { agreedToMarketing: _omit, ...withoutMarketing } = valid;
+      const withoutMarketing: Partial<typeof valid> = { ...valid };
+      delete withoutMarketing.agreedToMarketing;
       const result = parseApplicationInput(withoutMarketing);
       expect(result.ok && result.data.agreedToMarketing).toBe(false);
     });
@@ -147,7 +148,8 @@ describe("신청 입력값 규칙", () => {
 
   describe("광고성 정보 수신 동의(D80)", () => {
     it("보내지 않으면 false로 본다", () => {
-      const { agreedToAdvertising: _omit, ...withoutAdvertising } = valid;
+      const withoutAdvertising: Partial<typeof valid> = { ...valid };
+      delete withoutAdvertising.agreedToAdvertising;
       const result = parseApplicationInput(withoutAdvertising);
       expect(result.ok && result.data.agreedToAdvertising).toBe(false);
     });
