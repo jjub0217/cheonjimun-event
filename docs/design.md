@@ -16,7 +16,8 @@
 | 진단 회차 | 고르기 | 1월 회차 3개 중 하나(날짜는 지어낸 설정, 아래 표) | `sessionId`: 회차 날짜 그대로 `2027-01-09`, `2027-01-16`, `2027-01-23` |
 | 만 14세 이상 확인 | 체크 | 반드시 체크. 개인정보 동의 칸과 따로 둔다(D75). `true`인지 검사만 하고 저장하지 않으므로 동의 문구의 수집 항목에 넣지 않는다 | `isAge14OrOver`: `true`여야 함 |
 | 개인정보 수집, 이용 동의 | 체크 | 반드시 체크 | `agreedToPrivacy`: `true`여야 함 |
-| 혜택과 소식 메일 수신 동의 | 체크 | 선택. 체크하지 않아도 신청할 수 있음 | `agreedToMarketing`: 기본값 `false` |
+| 마케팅 목적 개인정보 수집, 이용 동의 | 체크 | 선택. 체크하지 않아도 신청할 수 있음. 목적, 항목, 보관 기간, 거부 권리를 적는다(D80) | `agreedToMarketing`: 기본값 `false` |
+| 광고성 정보 수신 동의 | 체크 | 선택. 위 칸과 따로 받는다. 보내는 곳(천지문), 방법(이메일), 내용을 적는다(D80) | `agreedToAdvertising`: 기본값 `false` (이름은 백엔드 구현에 맞춰 고칠 수 있음) |
 
 - 회차와 신청 기간(지어낸 설정, D23)
 
@@ -92,11 +93,12 @@
   "sessionId": "2027-01-09",
   "isAge14OrOver": true,
   "agreedToPrivacy": true,
-  "agreedToMarketing": false
+  "agreedToMarketing": false,
+  "agreedToAdvertising": false
 }
 ```
 
-`agreedToMarketing`은 보내지 않으면 `false`로 본다. `isAge14OrOver`와 `agreedToPrivacy`는 반드시 `true`여야 한다(D75).
+`agreedToMarketing`과 `agreedToAdvertising`은 보내지 않으면 `false`로 본다. `isAge14OrOver`와 `agreedToPrivacy`는 반드시 `true`여야 한다(D75).
 
 - `grade`는 `high1`, `high2`, `high3` 셋 중 하나다. 다른 값은 400 `VALIDATION_FAILED`로 막는다.
 - `sessionId`는 회차 날짜를 그대로 쓴다. `2027-01-09`, `2027-01-16`, `2027-01-23` 셋 중 하나이고, 목록에 없는 날짜는 400 `VALIDATION_FAILED`로 막는다.
