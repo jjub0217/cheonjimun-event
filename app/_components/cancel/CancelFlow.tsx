@@ -187,7 +187,7 @@ export function CancelFlow() {
         </h1>
         <p className="mb-8 text-body-m">
           <strong className="font-bold">취소하면 되돌릴 수 없어요.</strong>{" "}
-          <span className="text-ink-muted">같은 이메일로 다시 신청할 수는 있지만, 그 사이에 자리가 찰 수 있어요.</span>
+          <span className="text-ink-muted">같은 이메일 주소로 다시 신청할 수는 있지만, 다시 신청하는 사이에 자리가 찰 수 있어요.</span>
         </p>
 
         {/* 입력한 값을 그대로 보여 준다. 서버에 묻지 않는다(12-07 사용자 결정). */}
@@ -291,12 +291,12 @@ export function CancelFlow() {
         <p className="text-body-s">
           <strong className="font-bold">신청 번호를 잃어버렸다면 취소할 수 없어요.</strong>
           <br />
-          안내 메일을 보내지 않아서 번호를 다시 알려 드릴 방법이 없어요.
+          신청 번호를 이메일로 보내 드리지 않아서 다시 알려 드릴 방법이 없어요.
         </p>
       </div>
 
       <p className="mt-6 text-body-s text-ink-muted">
-        회차를 바꾸는 기능은 없어요. 취소하고 다시 신청해 주세요. 그 사이에 자리가 찰 수 있어요.
+        회차를 바꾸는 기능은 없어요. 먼저 취소한 뒤 다시 신청해 주세요. 다시 신청하는 사이에 자리가 찰 수 있어요.
       </p>
     </>
   );
