@@ -82,16 +82,16 @@ export function ApplyDone({ applied }: { applied: Applied }) {
           </p>
         )}
         <p className="text-caption text-ink-muted">
-          이 번호가 있어야 신청을 취소할 수 있어요. 안내 메일을 보내지 않아서 이 화면을 닫거나 새로 고치면 번호를 다시 볼 수
-          없어요. 지금 적어 두세요.
+          신청을 취소할 때 이 번호가 필요해요. 신청 번호를 이메일로 보내 드리지 않으니, 이 화면을 닫거나 새로 고치기 전에 적어
+          두세요.
         </p>
       </div>
 
       <div className="mb-8 rounded-l border border-line p-6">
         <h3 className="mb-3 text-label">취소하려면</h3>
         <p className="mb-4 text-body-s text-ink-muted">
-          신청 기간(2027년 1월 6일)까지 신청 취소 화면에서 취소할 수 있어요. 위 신청 번호와 신청할 때 적은 이메일이 필요해요.
-          회차를 바꾸려면 취소하고 다시 신청해 주세요. 그 사이에 자리가 찰 수 있어요.
+          2027년 1월 6일까지 신청 취소 화면에서 취소할 수 있어요. 신청 번호와 신청할 때 적은 이메일 주소가 필요해요. 회차를
+          바꾸려면 먼저 취소한 뒤 다시 신청해 주세요. 다시 신청하는 사이에 자리가 찰 수 있어요.
         </p>
         <Link href="/cancel" className="inline-flex min-h-11 items-center rounded-s text-label underline underline-offset-4">
           신청 취소 화면 열기
@@ -104,7 +104,7 @@ export function ApplyDone({ applied }: { applied: Applied }) {
         <li>
           신청할 때 적은 이메일과 <strong className="font-bold text-ink">같은 이메일</strong>로 가입해요.
         </li>
-        <li>{session}에 앱에서 80분 진단을 진행해요.</li>
+        <li>{session}에 천지문 앱에서 80분 동안 진단을 받아요.</li>
       </ol>
     </div>
   );

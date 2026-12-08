@@ -15,7 +15,7 @@ export function ScheduleSection() {
       <div className={`${container} ${sectionPadding}`}>
         <h2 className="mb-4 text-display-m">1월, 토요일 세 번</h2>
         {/* 자리 수가 실제 값이라 "남은 자리는 예시로 적은 숫자예요."는 뺀다(5구역 아래 설명) */}
-        <p className="mb-10 text-body-l text-ink-muted">회차마다 {SESSION_CAPACITY}명을 받아요.</p>
+        <p className="mb-10 text-body-l text-ink-muted">회차마다 {SESSION_CAPACITY}명까지 신청할 수 있어요.</p>
         <Suspense fallback={<SessionCardList />}>
           <LiveSessionCards />
         </Suspense>
@@ -31,7 +31,7 @@ export function ScheduleSection() {
             }
           />
           <Fact term="대상" detail="고1, 고2, 고3" />
-          <Fact term="준비물" detail="천지문 앱을 설치한 기기, 조용한 80분" />
+          <Fact term="준비물" detail="천지문 앱을 설치한 기기, 방해받지 않고 집중할 수 있는 80분" />
         </dl>
       </div>
     </section>

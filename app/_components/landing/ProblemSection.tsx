@@ -6,8 +6,8 @@ type Problem = { title: string; body: string; tile: string; icon: ReactNode };
 
 const PROBLEMS: Problem[] = [
   {
-    title: "찍어서 맞은 문제가 섞여 있다",
-    body: "근거를 못 찾고 고른 문제도 정답으로 집계돼 약한 부분이 가려져요.",
+    title: "찍어서 맞힌 문제도 섞여 있다",
+    body: "정답의 근거가 되는 문단을 읽지 않고 답을 골라도, 맞히면 정답으로 처리돼요. 그래서 부족한 부분을 알아채기 어려워요.",
     tile: "bg-surface-soft",
     icon: (
       <>
@@ -22,8 +22,8 @@ const PROBLEMS: Problem[] = [
     ),
   },
   {
-    title: "시간이 어디서 빠졌는지 모른다",
-    body: "80분이 모자랐다는 것만 알고 어느 문단에서 멈췄는지는 기억나지 않아요.",
+    title: "어느 문단에 시간을 많이 썼는지 모른다",
+    body: "시험이 끝나면 시간이 부족했다는 것만 기억나고, 어느 문단에서 시간이 오래 걸렸는지는 알기 어려워요.",
     tile: "bg-tint-green",
     icon: (
       <>
@@ -34,8 +34,8 @@ const PROBLEMS: Problem[] = [
     ),
   },
   {
-    title: "고칠 습관이 집히지 않는다",
-    body: '"더 꼼꼼히 읽자"는 다짐만 남고 다음 시험에서 같은 일이 반복되기 쉬워요.',
+    title: "어떤 읽기 습관을 고쳐야 할지 알기 어렵다",
+    body: '"더 꼼꼼히 읽자"는 다짐만 남고, 다음 시험에서도 같은 일이 반복되기 쉬워요.',
     tile: "bg-tint-orange",
     icon: (
       <>
@@ -55,9 +55,9 @@ const PROBLEMS: Problem[] = [
 export function ProblemSection() {
   return (
     <section className={`${container} ${sectionPadding}`}>
-      <h2 className="mb-4 text-display-m">맞힌 문제도, 근거를 읽고 맞힌 건지 몰라요</h2>
+      <h2 className="mb-4 text-display-m">문제를 맞혔어도, 정답의 근거가 되는 문단을 읽었는지는 알 수 없어요</h2>
       <p className="mb-10 max-w-[34em] text-body-l text-ink-muted">
-        채점표에는 O와 X만 남아요. 그래서 다음 시험에서 무엇을 바꿔야 하는지가 보이지 않아요.
+        채점표에는 O와 X만 남아요. 그래서 다음 시험에서 무엇을 보완해야 할지 알기 어려워요.
       </p>
       {/* 1024px 미만은 카드 셋을 한 줄에 하나씩 세로로, 1024px 이상은 세 장을 한 줄에 둔다.
           전에는 폭에 따라 2장과 1장으로 갈라졌다(2-6 캡처 뒤 사용자 요청). */}

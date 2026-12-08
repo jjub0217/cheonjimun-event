@@ -9,7 +9,7 @@ export function SiteFooter() {
       <div className={`${container} flex flex-wrap items-start justify-between gap-x-10 gap-y-5 py-12`}>
         <div>
           <p className="mb-3 text-title-l font-black">천지문</p>
-          <p className="text-caption text-focus-ink-muted">시선으로 읽기를 확인하는 수능 국어 비문학 학습 앱</p>
+          <p className="text-caption text-focus-ink-muted">시선추적 기반 수능 국어 비문학 학습 앱</p>
           <a
             href="https://github.com/jjub0217/cheonjimun-event"
             className="mt-5 inline-flex min-h-11 items-center rounded-pill bg-focus-brand px-5 text-label font-bold text-focus-surface transition-transform duration-(--motion-fast) ease-(--motion-ease) active:scale-[0.98]"

@@ -32,6 +32,5 @@ export function seatStatus(remaining: number): SeatStatus {
   const applied = SESSION_CAPACITY - remaining;
   const percent = (applied / SESSION_CAPACITY) * 100;
   if (remaining <= 0) return { text: `${SESSION_CAPACITY}명 신청 · 마감`, percent: 100, full: true };
-  if (applied === 0) return { text: `이제 막 열렸어요 · 남은 자리 ${remaining}`, percent, full: false };
   return { text: `${applied}명 신청 · 남은 자리 ${remaining}`, percent, full: false };
 }

@@ -105,15 +105,16 @@ export type SelectFieldProps = {
   label: string;
   name: string;
   options: { value: string; label: string; full: boolean }[];
+  help?: string;
   value: string;
   error?: string;
   onChange: (value: string) => void;
   selectRef: (element: HTMLSelectElement | null) => void;
 };
 
-export function SelectField({ label, name, options, value, error, onChange, selectRef }: SelectFieldProps) {
+export function SelectField({ label, name, options, help, value, error, onChange, selectRef }: SelectFieldProps) {
   const id = useId();
-  const errorId = `${id}-error`;
+  const noteId = `${id}-note`;
   return (
     <div className="min-w-0 flex-[1_1_200px]">
       <label htmlFor={id} className="mb-2 block text-label">
@@ -126,7 +127,7 @@ export function SelectField({ label, name, options, value, error, onChange, sele
         value={value}
         onChange={(event) => onChange(event.target.value)}
         aria-invalid={error ? true : undefined}
-        aria-describedby={error ? errorId : undefined}
+        aria-describedby={error || help ? noteId : undefined}
         className={`${fieldBase} ${borderFor(error)} select-arrow pr-11`}
       >
         {/* 처음에는 아무것도 고르지 않은 상태로 둔다. 고르지 않고 보내면 "골라 주세요" 문구가 나온다. */}
@@ -139,7 +140,16 @@ export function SelectField({ label, name, options, value, error, onChange, sele
           </option>
         ))}
       </select>
-      {error && <FieldError id={errorId} message={error} />}
+      {/* 이메일 칸과 같다. 도움말이 있으면 오류일 때 그 자리에 오류 문구를 둔다(design-landing.md 3장 6구역, D74). */}
+      {error ? (
+        <FieldError id={noteId} message={error} />
+      ) : (
+        help && (
+          <p id={noteId} className="mt-2 text-caption-s text-ink-muted">
+            {help}
+          </p>
+        )
+      )}
     </div>
   );
 }
@@ -147,7 +157,8 @@ export function SelectField({ label, name, options, value, error, onChange, sele
 export type CheckFieldProps = {
   name: string;
   label: string;
-  description: ReactNode;
+  // 설명이 없는 칸도 있다(만 14세 확인, D75). 없으면 설명 자리를 그리지 않는다.
+  description?: ReactNode;
   checked: boolean;
   error?: string;
   onChange: (checked: boolean) => void;
@@ -174,7 +185,7 @@ export function CheckField({ name, label, description, checked, error, onChange,
             checked={checked}
             onChange={(event) => onChange(event.target.checked)}
             aria-invalid={error ? true : undefined}
-            aria-describedby={error ? `${descriptionId} ${errorId}` : descriptionId}
+            aria-describedby={[description ? descriptionId : null, error ? errorId : null].filter(Boolean).join(" ") || undefined}
             className={`m-0 size-5 accent-brand ${
               error ? "not-focus-visible:outline-2 not-focus-visible:outline-offset-2 not-focus-visible:outline-unread-ink" : ""
             }`}
@@ -185,9 +196,11 @@ export function CheckField({ name, label, description, checked, error, onChange,
           <label htmlFor={id} className="font-bold">
             {label}
           </label>
-          <p id={descriptionId} className="text-ink-muted">
-            {description}
-          </p>
+          {description && (
+            <p id={descriptionId} className="text-ink-muted">
+              {description}
+            </p>
+          )}
         </div>
       </div>
       {error && <FieldError id={errorId} message={error} />}

@@ -60,6 +60,7 @@ async function fillValid(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText("이메일"), "student@example.com");
   await user.selectOptions(screen.getByLabelText("학년"), "high2");
   await user.selectOptions(screen.getByLabelText("진단 회차"), "2027-01-16");
+  await user.click(screen.getByRole("checkbox", { name: /만 14세 이상이에요/ }));
   await user.click(screen.getByRole("checkbox", { name: /개인정보 수집·이용에 동의합니다/ }));
 }
 
@@ -101,6 +102,19 @@ describe("칸", () => {
     const description = document.getElementById(privacy.getAttribute("aria-describedby")!.split(" ")[0])!;
     expect(description.textContent).toContain("동의를 거부할 수 있어요. 다만 동의하지 않으면 신청할 수 없어요.");
   });
+  test("만 14세 이상 확인 칸은 개인정보 동의 칸과 따로, 그 앞에 있다(D75)", () => {
+    setup();
+    const age = screen.getByRole("checkbox", { name: /만 14세 이상이에요/ }) as HTMLInputElement;
+    const privacy = screen.getByRole("checkbox", { name: /개인정보 수집·이용에 동의합니다/ });
+    expect(age).not.toBe(privacy);
+    expect(age.name).toBe("isAge14OrOver");
+    expect(age.checked).toBe(false);
+    const checkboxes = screen.getAllByRole("checkbox");
+    expect(checkboxes.indexOf(age)).toBe(checkboxes.indexOf(privacy) - 1);
+    // 설명이 없는 칸이라 오류가 없을 때는 이어 읽을 문구가 없다
+    expect(age.getAttribute("aria-describedby")).toBeNull();
+  });
+
   test("체크 칸 둘레의 넓힌 자리를 눌러도 체크가 바뀌고, 칸마다 label은 보이는 글 하나뿐이다(4-1, 4-2)", async () => {
     const user = setup();
     for (const checkbox of screen.getAllByRole("checkbox") as HTMLInputElement[]) {
@@ -134,6 +148,24 @@ describe("칸별 오류 표시", () => {
     expect(document.activeElement).toBe(name);
   });
 
+  test("만 14세 이상 확인 칸만 비우면 요청을 보내지 않고 그 칸으로 초점을 옮긴다(D75)", async () => {
+    const user = setup();
+    await fillValid(user);
+    const age = screen.getByRole("checkbox", { name: /만 14세 이상이에요/ });
+    await user.click(age);
+    await user.click(submitButton());
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(age.getAttribute("aria-invalid")).toBe("true");
+    // 오류 문구와 이어져 있다. 문구 글자는 확인하지 않는다(D43).
+    const describedBy = age.getAttribute("aria-describedby")!;
+    expect(document.getElementById(describedBy)?.textContent).toBeTruthy();
+    // 개인정보 동의 칸은 체크했으니 오류가 없다
+    const privacy = screen.getByRole("checkbox", { name: /개인정보 수집·이용에 동의합니다/ });
+    expect(privacy.getAttribute("aria-invalid")).toBeNull();
+    expect(document.activeElement).toBe(age);
+  });
+
   test("칸과 문구를 aria-describedby로 잇는다", async () => {
     const user = setup();
     await user.click(submitButton());
@@ -156,6 +188,23 @@ describe("칸별 오류 표시", () => {
     expect(screen.queryByText("이메일 형식이 올바르지 않아요.")).toBeNull();
     expect(screen.getByText(help)).toBeTruthy();
     expect(screen.getByLabelText("이메일").getAttribute("aria-invalid")).toBeNull();
+  });
+
+  test("학년 칸도 도움말 자리에 오류 문구를 보여 주고, 고르면 도움말이 돌아온다(D74)", async () => {
+    const user = setup();
+    const grade = screen.getByLabelText("학년");
+    const help = "2027년 3월 기준 학년을 골라 주세요.";
+    expect(document.getElementById(grade.getAttribute("aria-describedby")!)?.textContent).toBe(help);
+
+    await user.click(submitButton());
+    expect(grade.getAttribute("aria-invalid")).toBe("true");
+    expect(screen.queryByText(help)).toBeNull();
+    // 오류 문구가 도움말 자리를 쓰므로 칸과 이어진 문구는 오류 문구 하나다
+    expect(document.getElementById(grade.getAttribute("aria-describedby")!)?.textContent).toBe("학년을 골라 주세요.");
+
+    await user.selectOptions(grade, "high1");
+    expect(grade.getAttribute("aria-invalid")).toBeNull();
+    expect(document.getElementById(grade.getAttribute("aria-describedby")!)?.textContent).toBe(help);
   });
 
   test("서버가 돌려준 칸별 문구와 폼 위쪽 문구를 보여 준다", async () => {
@@ -224,6 +273,7 @@ describe("보내는 중", () => {
       email: "student@example.com",
       grade: "high2",
       sessionId: "2027-01-16",
+      isAge14OrOver: true,
       agreedToPrivacy: true,
       agreedToMarketing: false,
     });

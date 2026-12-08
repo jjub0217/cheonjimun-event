@@ -39,14 +39,14 @@ export function Hero() {
             1월 겨울방학 비문학 실전 진단
           </p>
           <h1 className="mb-5 text-display-l">
-            고3 되기 전,
+            새 학년이 되기 전,
             <br />
             80분 실전으로
             <br />
-            내 읽기를 점검해요
+            내 비문학 읽기를 점검해요
           </h1>
           <p className="mb-8 max-w-[30em] text-body-l text-ink-muted">
-            수능과 같은 80분 동안 여러 비문학 지문을 풀고, 문제마다 정답의 근거 문단을 실제로 읽었는지 확인해요.
+            수능과 같은 80분 동안 여러 비문학 지문을 풀고, 문제마다 정답의 근거가 되는 문단을 실제로 읽었는지 확인해요.
           </p>
           <a href="#apply" className={`${primaryButton} min-h-14 gap-3 px-8 text-title-m shadow-button`}>
             무료 실전 진단 신청하기
@@ -70,7 +70,7 @@ export function Hero() {
   );
 }
 
-// 시선 카드: 실제 지문이 아니라 회색 줄로 그린 그림이다. 색이 들어온 두 줄이 오래 머문 줄이다.
+// 시선 카드: 실제 지문이 아니라 회색 줄로 그린 그림이다. 색으로 표시된 두 줄이 오래 머문 줄이다.
 // 머문 시간은 두 단계라 연한 쪽(brand-weak)과 진한 쪽(brand)으로 나눈다.
 const GAZE_LINES = [
   { width: "96%" },
@@ -101,7 +101,7 @@ function GazeCard() {
           )}
         </div>
         <p className="mt-6 border-t border-line pt-4 text-caption-s text-ink-muted">
-          색이 들어온 줄에 시선이 오래 머물렀어요. 예시로 만든 화면이에요.
+          색으로 표시된 줄에 시선이 오래 머물렀어요. 예시로 만든 화면이에요.
         </p>
       </div>
     </div>

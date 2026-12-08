@@ -10,6 +10,7 @@ const valid = {
   grade: "high2",
   sessionId: "2027-01-09",
   agreedToPrivacy: true,
+  isAge14OrOver: true,
   agreedToMarketing: false,
 };
 
@@ -106,6 +107,23 @@ describe("신청 입력값 규칙", () => {
       ["없음", undefined],
     ])("%s이면 agreedToPrivacy 칸 오류", (_, agreedToPrivacy) => {
       expect(failedFields({ ...valid, agreedToPrivacy })).toEqual(["agreedToPrivacy"]);
+    });
+  });
+
+  describe("만 14세 이상 확인(D75)", () => {
+    it.each([
+      ["false", false],
+      ["글자 true", "true"],
+      ["없음", undefined],
+    ])("%s이면 isAge14OrOver 칸 오류", (_, isAge14OrOver) => {
+      expect(failedFields({ ...valid, isAge14OrOver })).toEqual(["isAge14OrOver"]);
+    });
+
+    it("개인정보 동의와 따로 검사한다", () => {
+      expect(failedFields({ ...valid, agreedToPrivacy: false, isAge14OrOver: false })).toEqual([
+        "agreedToPrivacy",
+        "isAge14OrOver",
+      ]);
     });
   });
 

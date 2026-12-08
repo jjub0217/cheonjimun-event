@@ -20,7 +20,7 @@ export function ReportPreview() {
         </p>
         <h2 className="mb-4 text-display-m text-focus-ink">문제마다 근거 문단을 읽었는지 보여 줘요</h2>
         <p className="mb-10 max-w-[34em] text-body-l text-focus-ink-muted">
-          아래는 어떤 화면을 받게 되는지 보여 주기 위해 지어낸 예시예요. 실제 기출 지문과 실제 측정값이 아니에요.
+          아래는 리포트 화면을 미리 보여 주는 예시예요. 실제 기출 지문도, 실제 측정값도 아니에요.
         </p>
         <div className="flex flex-wrap items-start gap-6">
           <DwellCard />
@@ -63,17 +63,17 @@ function DwellCard() {
         })}
       </ol>
       <p className="mt-6 rounded-field bg-unread-surface p-4 text-caption text-ink">
-        3문단을 16초에 지나갔어요. 이 문단이 13번 문제의 근거였어요.
+        3문단에 머문 시간은 16초예요.
       </p>
     </div>
   );
 }
 
-// 문제마다 근거를 읽었는지. 색만으로 뜻을 전하지 않는다(4장): 바탕색, 아이콘, 글자 셋을 함께 쓴다.
+// 문제마다 정답의 근거가 되는 문단을 읽었는지. 색만으로 뜻을 전하지 않는다(4장): 바탕색, 아이콘, 글자 셋을 함께 쓴다.
 function EvidenceCard() {
   return (
     <div className={card}>
-      <h3 className="mb-2 text-title-l text-focus-ink">문제마다 근거를 읽었는지</h3>
+      <h3 className="mb-2 text-title-l text-focus-ink">문제마다 정답의 근거가 되는 문단을 읽었는지</h3>
       <p className="mb-6 text-caption text-focus-ink-muted">지문 2 · {QUESTIONS.length}문항</p>
       {/* 줄 폭이 320px보다 좁으면 네 줄 모두 결과를 둘째 줄에 둔다. 넘칠 때만 내려가면 줄마다 모양이 달라진다(2-6 캡처). */}
       <ul className="@container flex flex-col gap-3">
@@ -102,7 +102,11 @@ function EvidenceCard() {
           </li>
         ))}
       </ul>
-      <p className="mt-6 rounded-field bg-surface-band p-4 text-caption text-ink">13번은 맞았지만 근거 문단을 지나쳤어요.</p>
+      {/* 목록의 "안 읽음"은 앱이 내린 판정이다. 설명은 그 판정과 재어 둔 머문 시간(왼쪽 카드와 같은 16초)을 함께 적어,
+          목록과 설명이 서로 다르게 말하지 않게 한다(D76, 12-08 사용자 확정). */}
+      <p className="mt-6 rounded-field bg-surface-band p-4 text-caption text-ink">
+        13번은 맞혔지만, 정답의 근거가 되는 3문단은 앱에서 &quot;안 읽음&quot;으로 표시됐어요. 이 문단에 머문 시간은 16초예요.
+      </p>
     </div>
   );
 }
