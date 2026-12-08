@@ -1,8 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
-import { ApplyDone } from "@/app/_components/landing/ApplyDone";
-import { APPLY_HEADING_ID } from "@/app/_components/landing/apply-data";
 import { FaqSection } from "@/app/_components/landing/FaqSection";
 import { Hero } from "@/app/_components/landing/Hero";
 import { ProblemSection } from "@/app/_components/landing/ProblemSection";
@@ -11,6 +9,7 @@ import { ReportPreview } from "@/app/_components/landing/ReportPreview";
 
 // 랜딩 구역마다 제목을 이름으로 단다(aria-labelledby, 이슈 #178).
 // 회차와 신청 구역은 서버에서 값을 읽는 구역이라 빌드한 페이지를 Chrome 접근성 트리로 확인했다.
+// 신청 구역은 제목 대신 aria-label로 이름을 고정한다. 신청을 마쳐도 이름이 바뀌지 않는다(PR #179).
 
 afterEach(cleanup);
 
@@ -26,9 +25,4 @@ test.each([
   const heading = document.getElementById(region.getAttribute("aria-labelledby")!)!;
   expect(heading.tagName).toMatch(/^H[12]$/);
   expect(region.contains(heading)).toBe(true);
-});
-
-test("신청 완료 제목은 신청 구역 이름이 가리키는 id를 이어받는다", () => {
-  render(<ApplyDone applied={{ applicationId: "app_0b9c1f42-7a3e-4d58-9f61-2c8ab5e4d017", sessionId: "2027-01-23" }} />);
-  expect(document.getElementById(APPLY_HEADING_ID)?.textContent).toBe("신청이 끝났어요");
 });

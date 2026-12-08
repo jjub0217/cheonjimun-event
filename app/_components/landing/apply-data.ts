@@ -28,9 +28,6 @@ export function sessionOptions(remaining: Record<SessionId, number>): SessionOpt
 // 6구역에 폼을 그릴지, 폼 대신 안내 한 줄을 그릴지(D28, D41)
 export type ApplySlot = { kind: "form" } | { kind: "notice"; message: string };
 
-// 6구역의 이름이 되는 제목 id. 폼 위 제목, 기간 밖 안내 제목, 신청 완료 제목이 함께 쓴다(이슈 #178).
-export const APPLY_HEADING_ID = "apply-heading";
-
 export const NOTICE_NOT_STARTED = "1월 진단 신청은 2026년 12월 1일부터 받아요.";
 export const NOTICE_CLOSED = "1월 진단 신청은 2027년 1월 6일에 마감했어요.";
 export const NOTICE_ALL_FULL = "1월 세 회차가 모두 마감됐어요.";
