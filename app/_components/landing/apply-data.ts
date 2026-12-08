@@ -1,4 +1,5 @@
 import { SESSION_IDS, type SessionId } from "@/lib/applications/event";
+import type { ErrorCode } from "@/lib/applications/errors";
 import type { Grade } from "@/lib/applications/schema";
 import type { PeriodStatus } from "@/lib/applications/service";
 import { sessionDay } from "./schedule-data";
@@ -41,6 +42,7 @@ export function applySlot(period: PeriodStatus, remaining: Record<SessionId, num
 // 서버 오류 응답을 화면에 보여 줄 모양으로 바꾼다(design.md 5장, design-landing.md 3장 "6구역 오류 문구").
 
 // 표에 있는 오류 코드. 이 코드면 서버가 보낸 message를 그대로 보여 준다.
+// satisfies와 아래 타입 검사로 errors.ts의 ErrorCode와 빠짐없이 같은지 본다(#124 AI 리뷰).
 const KNOWN_CODES = [
   "INVALID_JSON",
   "VALIDATION_FAILED",
@@ -48,10 +50,12 @@ const KNOWN_CODES = [
   "SESSION_FULL",
   "APPLICATION_CLOSED",
   "INTERNAL_ERROR",
-] as const;
+] as const satisfies readonly ErrorCode[];
+const ALL_CODES_LISTED: Exclude<ErrorCode, (typeof KNOWN_CODES)[number]> extends never ? true : false = true;
+void ALL_CODES_LISTED;
 
 // 표에 없는 오류 코드가 오면 INTERNAL_ERROR 문구를 쓴다. 문구는 lib/applications/errors.ts와 같다.
-// 그 파일은 문구를 밖으로 내보내지 않아서 여기에 한 번 더 적는다. 바꿀 때는 두 곳을 함께 고친다.
+// 그 파일은 문구를 밖으로 내보내지 않아서 여기에 한 번 더 적고, tests/screen-messages.test.ts가 둘이 같은지 본다.
 export const INTERNAL_ERROR_MESSAGE = "신청을 처리하지 못했어요. 잠시 뒤 다시 신청해 주세요.";
 
 // 응답을 받지 못했을 때는 서버 문구가 아니라 화면이 정한 문구를 쓴다(D49).

@@ -1,8 +1,10 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
 import { sectionPadding } from "../ui";
 
 // 7구역 자주 묻는 질문(design-landing.md 3장 7구역).
-// 취소 항목은 신청 취소 화면(/cancel)과 함께 3-9에서 맨 끝에 더한다. 답의 링크가 갈 곳이 있어야 해서다.
-const FAQS = [
+// 취소 항목은 맨 끝에 둔다. 답 안의 "신청 취소 화면"은 /cancel로 가는 링크다.
+const FAQS: { question: string; answer: ReactNode }[] = [
   {
     question: "진단은 어디서 하나요?",
     answer:
@@ -25,6 +27,19 @@ const FAQS = [
   {
     question: "리포트가 이해도까지 알려 주나요?",
     answer: "아니요. 리포트는 어떤 문단을 얼마나 읽었는지를 보여 줘요. 이해했는지까지는 알려 주지 않아요.",
+  },
+  {
+    question: "회차를 바꾸거나 신청을 취소할 수 있나요?",
+    answer: (
+      <>
+        신청 기간(2027년 1월 6일)까지는{" "}
+        <Link href="/cancel" className="font-bold text-ink underline underline-offset-4">
+          신청 취소 화면
+        </Link>
+        에서 취소할 수 있어요. 신청 완료 화면에 나오는 신청 번호와 신청할 때 쓴 이메일이 필요해요. 회차를 바꾸려면 취소하고
+        다시 신청해 주세요. 그 사이에 자리가 찰 수 있어요.
+      </>
+    ),
   },
 ];
 

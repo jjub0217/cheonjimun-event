@@ -4,6 +4,7 @@ import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { SessionId } from "@/lib/applications/event";
 import { parseApplicationInput } from "@/lib/applications/schema";
 import { AlertIcon } from "../AlertIcon";
+import { buttonClass, CheckField, SelectField, TextField } from "../form-fields";
 import { postJson } from "../request";
 import { ApplyDone } from "./ApplyDone";
 import {
@@ -251,7 +252,7 @@ export function ApplyForm({ remaining, intro }: { remaining: Record<SessionId, n
           aria-disabled={sending || blocked ? true : undefined}
           aria-busy={sending ? true : undefined}
           aria-describedby={blocked ? alertId : undefined}
-          className={`${buttonBase} ${blocked ? buttonBlocked : sending ? buttonSending : buttonIdle}`}
+          className={buttonClass("brand", phase)}
         >
           <span className="relative z-1">{label}</span>
         </button>
@@ -268,170 +269,4 @@ export function ApplyForm({ remaining, intro }: { remaining: Record<SessionId, n
 function toBody(values: Values) {
   const parsed = parseApplicationInput(toInput(values));
   return parsed.ok ? parsed.data : {};
-}
-
-// 버튼 모양(design-visual.md 9장, 10장). 높이 56px.
-// 누를 수 없는 버튼에는 hover와 active를 주지 않으려고, 두 상태를 평소 버튼(buttonIdle)에만 적는다.
-const buttonBase =
-  "relative flex h-14 items-center justify-center overflow-hidden rounded-pill text-title-m " +
-  "transition-[background-color,box-shadow,transform] duration-(--motion-fast) ease-(--motion-ease)";
-const buttonIdle = "bg-brand text-ink-on-brand shadow-button hover:bg-brand-ink active:scale-[0.98]";
-// 보내는 중: 바탕과 글자는 그대로, 그림자만 빼고 ink 막이 숨 쉰다
-const buttonSending =
-  "bg-brand text-ink-on-brand cursor-progress after:absolute after:inset-0 after:rounded-[inherit] " +
-  "after:bg-ink after:opacity-0 after:content-[''] after:animate-breathe motion-reduce:after:animate-none";
-// 쓸 수 없는 버튼: 연한 보라 채움 + 진한 보라 테두리와 글자, 그림자 없음
-const buttonBlocked = "border border-brand-ink bg-surface-soft text-brand-ink cursor-not-allowed";
-
-const fieldBase =
-  "h-13.5 w-full rounded-field border bg-surface-page px-4 text-body-m text-ink " +
-  "transition-[border-color] duration-(--motion-fast) ease-(--motion-ease)";
-
-function borderFor(error?: string) {
-  return error ? "border-unread-ink" : "border-line-field-strong";
-}
-
-type TextFieldProps = {
-  label: string;
-  name: string;
-  type?: string;
-  autoComplete?: string;
-  placeholder?: string;
-  help?: string;
-  value: string;
-  error?: string;
-  onChange: (value: string) => void;
-  inputRef: (element: HTMLInputElement | null) => void;
-};
-
-function TextField({ label, name, type = "text", autoComplete, placeholder, help, value, error, onChange, inputRef }: TextFieldProps) {
-  const id = useId();
-  const noteId = `${id}-note`;
-  return (
-    <div>
-      <label htmlFor={id} className="mb-2 block text-label">
-        {label}
-      </label>
-      <input
-        ref={inputRef}
-        id={id}
-        name={name}
-        type={type}
-        autoComplete={autoComplete}
-        placeholder={placeholder}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error || help ? noteId : undefined}
-        className={`${fieldBase} ${borderFor(error)}`}
-      />
-      {/* 도움말이 있는 칸은 오류일 때 도움말 자리에 오류 문구를 둔다. 두 줄을 쌓지 않는다(design-visual.md 10장). */}
-      {error ? (
-        <FieldError id={noteId} message={error} />
-      ) : (
-        help && (
-          <p id={noteId} className="mt-2 text-caption-s text-ink-muted">
-            {help}
-          </p>
-        )
-      )}
-    </div>
-  );
-}
-
-type SelectFieldProps = {
-  label: string;
-  name: string;
-  options: { value: string; label: string; full: boolean }[];
-  value: string;
-  error?: string;
-  onChange: (value: string) => void;
-  selectRef: (element: HTMLSelectElement | null) => void;
-};
-
-function SelectField({ label, name, options, value, error, onChange, selectRef }: SelectFieldProps) {
-  const id = useId();
-  const errorId = `${id}-error`;
-  return (
-    <div className="min-w-0 flex-[1_1_200px]">
-      <label htmlFor={id} className="mb-2 block text-label">
-        {label}
-      </label>
-      <select
-        ref={selectRef}
-        id={id}
-        name={name}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? errorId : undefined}
-        className={`${fieldBase} ${borderFor(error)} select-arrow pr-11`}
-      >
-        {/* 처음에는 아무것도 고르지 않은 상태로 둔다. 고르지 않고 보내면 "골라 주세요" 문구가 나온다. */}
-        <option value="" disabled>
-          골라 주세요
-        </option>
-        {options.map((option) => (
-          <option key={option.value} value={option.value} disabled={option.full}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-      {error && <FieldError id={errorId} message={error} />}
-    </div>
-  );
-}
-
-type CheckFieldProps = {
-  name: string;
-  label: string;
-  description: ReactNode;
-  checked: boolean;
-  error?: string;
-  onChange: (checked: boolean) => void;
-  inputRef: (element: HTMLInputElement | null) => void;
-};
-
-function CheckField({ name, label, description, checked, error, onChange, inputRef }: CheckFieldProps) {
-  const id = useId();
-  const descriptionId = `${id}-description`;
-  const errorId = `${id}-error`;
-  return (
-    <div>
-      <div className="flex gap-3">
-        {/* 오류일 때 네모를 unread-ink 2px로 두르고 2px 띄운다. 글쇠 초점 테두리가 있을 때는 그쪽을 보여 준다. */}
-        <input
-          ref={inputRef}
-          id={id}
-          name={name}
-          type="checkbox"
-          checked={checked}
-          onChange={(event) => onChange(event.target.checked)}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? `${descriptionId} ${errorId}` : descriptionId}
-          className={`mt-0.5 size-5 flex-none accent-brand ${
-            error ? "not-focus-visible:outline-2 not-focus-visible:outline-offset-2 not-focus-visible:outline-unread-ink" : ""
-          }`}
-        />
-        <div className="text-body-s">
-          <label htmlFor={id} className="font-bold">
-            {label}
-          </label>
-          <p id={descriptionId} className="text-ink-muted">
-            {description}
-          </p>
-        </div>
-      </div>
-      {error && <FieldError id={errorId} message={error} />}
-    </div>
-  );
-}
-
-function FieldError({ id, message }: { id: string; message: string }) {
-  return (
-    <p id={id} className="mt-2 flex items-start gap-1.5 text-caption-s text-unread-ink">
-      <AlertIcon className="mt-0.75 size-3.5 flex-none" />
-      {message}
-    </p>
-  );
 }
