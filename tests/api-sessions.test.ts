@@ -2,6 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SESSION_CAPACITY, SESSION_IDS } from "@/lib/applications/event";
 import { REPOSITORY_GLOBAL_KEY } from "@/lib/applications/repository";
 
+// 미리 찬 자리(D78)는 0으로 두고 실제 신청만 센다. 운영 값은 tests/prefilled-seats.test.ts에서 본다.
+vi.mock("@/lib/applications/event", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/applications/event")>();
+  return { ...actual, PREFILLED_SEATS: Object.fromEntries(actual.SESSION_IDS.map((id) => [id, 0])) };
+});
+
 // 실제 sessions/route.ts의 GET을 부르고, 신청과 취소 뒤 남은 자리가 바로 바뀌는지 확인한다(D67).
 // connection()은 Next.js 요청 안에서만 도는 함수라 테스트에서는 가짜로 바꾸고, 불렸는지만 본다.
 // 요청 때 값을 읽지 않는 GET은 빌드가 미리 그려 두어 값이 30에 굳는다(Next.js 문서 route-handlers.md, 12-07 빌드로 확인).

@@ -2,6 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SESSION_CAPACITY } from "@/lib/applications/event";
 import { REPOSITORY_GLOBAL_KEY } from "@/lib/applications/repository";
 
+// 미리 찬 자리(D78)는 0으로 두고 실제 신청만 센다. 운영 값은 tests/prefilled-seats.test.ts에서 본다.
+vi.mock("@/lib/applications/event", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/applications/event")>();
+  return { ...actual, PREFILLED_SEATS: Object.fromEntries(actual.SESSION_IDS.map((id) => [id, 0])) };
+});
+
 // 실제 route.ts의 POST에 실제 Request를 만들어 넣고, 상태 코드와 응답 형식을 확인한다(design.md 7장).
 // 오류 문구 글자는 확인하지 않는다. code와 틀린 칸 이름만 확인한다(12-06 사용자 결정).
 
