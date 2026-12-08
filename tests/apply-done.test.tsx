@@ -42,6 +42,18 @@ describe("신청 완료 화면", () => {
     expect(screen.getByRole("link", { name: "신청 취소 화면 열기" }).getAttribute("href")).toBe("/cancel");
   });
 
+  test("취소 안내는 블록 둘로 나누고, 블록마다 핵심 문장 아래에 덧붙임을 작은 회색 글씨로 둔다", () => {
+    const box = screen.getByRole("heading", { name: "취소하려면" }).parentElement!;
+    const blocks = [...box.querySelectorAll("p")].map((p) => [
+      p.firstChild?.textContent?.trim(),
+      p.querySelector("span.text-caption.text-ink-muted")?.textContent,
+    ]);
+    expect(blocks).toEqual([
+      ["2027년 1월 6일까지 신청 취소 화면에서 취소할 수 있어요.", "신청 번호와 신청할 때 적은 이메일 주소가 필요해요."],
+      ["회차를 바꾸려면 먼저 취소한 뒤 다시 신청해 주세요.", "다시 신청하는 사이에 자리가 찰 수 있어요."],
+    ]);
+  });
+
   test("번호 복사하기를 누르면 번호를 복사하고 잠깐 복사했어요로 바꿨다가 되돌린다", async () => {
     const writeText = vi.fn(() => Promise.resolve());
     setClipboard(writeText);

@@ -103,11 +103,19 @@ export function ApplyDone({ applied }: { applied: Applied }) {
 
       <div className="mb-8 rounded-l border border-line p-6">
         <h3 className="mb-3 text-label">취소하려면</h3>
-        <p className="mb-4 text-body-s text-ink-muted">
-          2027년 1월 6일까지 신청 취소 화면에서 취소할 수 있어요. 신청 번호와 신청할 때 적은 이메일 주소가 필요해요.
-          <br />
-          회차를 바꾸려면 먼저 취소한 뒤 다시 신청해 주세요. 다시 신청하는 사이에 자리가 찰 수 있어요.
-        </p>
+        {/* 블록마다 핵심 문장 아래에 덧붙이는 문장을 작은 회색 글씨로 둔다. 취소 완료 화면과 같은 방식이다.
+            한 블록은 한 문단(p)이라 화면 읽기 프로그램이 핵심과 덧붙임을 이어서 읽는다(12-08 사용자 요청).
+            덧붙임을 block으로 둔다. 줄바꿈(br)과 글자 안 span으로 두면 덧붙임이 두 줄로 꺾일 때 줄 간격이 큰 글씨 기준으로 벌어진다. */}
+        <div className="mb-4 flex flex-col gap-3">
+          <p className="text-body-s text-ink">
+            2027년 1월 6일까지 신청 취소 화면에서 취소할 수 있어요.
+            <span className="block text-caption text-ink-muted">신청 번호와 신청할 때 적은 이메일 주소가 필요해요.</span>
+          </p>
+          <p className="text-body-s text-ink">
+            회차를 바꾸려면 먼저 취소한 뒤 다시 신청해 주세요.
+            <span className="block text-caption text-ink-muted">다시 신청하는 사이에 자리가 찰 수 있어요.</span>
+          </p>
+        </div>
         <Link href="/cancel" className="inline-flex min-h-11 items-center rounded-s text-label underline underline-offset-4">
           신청 취소 화면 열기
         </Link>
