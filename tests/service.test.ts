@@ -16,13 +16,15 @@ const input: ApplicationInput = {
   agreedToPrivacy: true,
   isAge14OrOver: true,
   agreedToMarketing: false,
+  agreedToAdvertising: false,
 };
 
 let repository: ApplicationRepository;
 let now: Date;
 
-function service() {
-  return createApplicationService({ repository, now: () => now });
+// 미리 찬 자리(D78)는 따로 넘길 때만 쓴다. 넘기지 않으면 실제 신청만 센다.
+function service(prefilledSeats?: Partial<Record<ApplicationInput["sessionId"], number>>) {
+  return createApplicationService({ repository, now: () => now, prefilledSeats });
 }
 
 // 회차 하나를 정원만큼 채운다. 이메일은 모두 다르다.
@@ -42,6 +44,7 @@ function addCancelled(email: string, sessionId: ApplicationInput["sessionId"]) {
     grade: "high2",
     sessionId,
     agreedToMarketing: false,
+    agreedToAdvertising: false,
     createdAt: OPEN_TIME,
     cancelledAt: OPEN_TIME,
   });
@@ -90,6 +93,12 @@ describe("신청 성공", () => {
     expect(result.application.cancelledAt).toBeNull();
     expect(result.application.sessionId).toBe("2027-01-09");
     expect(repository.list()).toEqual([result.application]);
+  });
+
+  it("두 선택 동의를 따로 저장한다(D80)", () => {
+    const result = service().apply({ ...input, agreedToMarketing: false, agreedToAdvertising: true });
+    expect(result.ok).toBe(true);
+    expect(repository.list()[0]).toMatchObject({ agreedToMarketing: false, agreedToAdvertising: true });
   });
 
   it("신청 번호는 신청마다 다르다", () => {
@@ -310,5 +319,51 @@ describe("취소(3-7, D35)", () => {
     service().cancel({ applicationId: application.id, email: input.email });
 
     expect(service().apply({ ...input, email: "late@example.com" }).ok).toBe(true);
+  });
+});
+
+describe("미리 찬 자리(D78)", () => {
+  it("넘기지 않으면 남은 자리는 정원 그대로다", () => {
+    expect(service().countRemainingSeats()).toEqual({ "2027-01-09": 30, "2027-01-16": 30, "2027-01-23": 30 });
+  });
+
+  it("미리 찬 자리만큼 남은 자리가 줄어든다", () => {
+    expect(service({ "2027-01-09": 22, "2027-01-16": 11 }).countRemainingSeats()).toEqual({
+      "2027-01-09": 8,
+      "2027-01-16": 19,
+      "2027-01-23": 30,
+    });
+  });
+
+  it("실제 신청은 미리 찬 자리 위에 더해진다", () => {
+    const prefilled = { "2027-01-09": 22 };
+    expect(service(prefilled).apply({ ...input, sessionId: "2027-01-09" }).ok).toBe(true);
+    expect(service(prefilled).countRemainingSeats()["2027-01-09"]).toBe(7);
+  });
+
+  it("미리 찬 자리와 실제 신청을 더해 정원이 차면 SESSION_FULL", () => {
+    const prefilled = { "2027-01-09": 29 };
+    expect(service(prefilled).apply({ ...input, sessionId: "2027-01-09", email: "first@example.com" }).ok).toBe(true);
+    expect(service(prefilled).apply({ ...input, sessionId: "2027-01-09", email: "second@example.com" })).toEqual({
+      ok: false,
+      code: "SESSION_FULL",
+    });
+    // 다른 회차는 영향이 없다
+    expect(service(prefilled).apply({ ...input, sessionId: "2027-01-16", email: "third@example.com" }).ok).toBe(true);
+  });
+
+  it("미리 찬 자리만으로 정원이면 첫 신청부터 SESSION_FULL", () => {
+    expect(service({ "2027-01-23": 30 }).apply({ ...input, sessionId: "2027-01-23" })).toEqual({
+      ok: false,
+      code: "SESSION_FULL",
+    });
+  });
+
+  it("취소는 실제 신청만 빼므로 미리 찬 자리 밑으로 내려가지 않는다", () => {
+    const prefilled = { "2027-01-09": 22 };
+    const applied = service(prefilled).apply({ ...input, sessionId: "2027-01-09" });
+    if (!applied.ok) throw new Error("신청이 실패함");
+    expect(service(prefilled).cancel({ applicationId: applied.application.id, email: input.email }).ok).toBe(true);
+    expect(service(prefilled).countRemainingSeats()["2027-01-09"]).toBe(8);
   });
 });

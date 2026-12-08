@@ -60,8 +60,8 @@ async function fillValid(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText("이메일"), "student@example.com");
   await user.selectOptions(screen.getByLabelText("학년"), "high2");
   await user.selectOptions(screen.getByLabelText("진단 회차"), "2027-01-16");
-  await user.click(screen.getByRole("checkbox", { name: /만 14세 이상이에요/ }));
-  await user.click(screen.getByRole("checkbox", { name: /개인정보 수집·이용에 동의합니다/ }));
+  await user.click(screen.getByRole("checkbox", { name: /만 14세 이상입니다/ }));
+  await user.click(screen.getByRole("checkbox", { name: "(필수) 개인정보 수집·이용에 동의합니다" }));
 }
 
 function submitButton() {
@@ -97,15 +97,15 @@ describe("칸", () => {
 
   test("개인정보 동의 설명 아래에 동의 거부 안내가 있다(D50)", () => {
     setup();
-    const privacy = screen.getByRole("checkbox", { name: /개인정보 수집·이용에 동의합니다/ });
+    const privacy = screen.getByRole("checkbox", { name: "(필수) 개인정보 수집·이용에 동의합니다" });
     expect(privacy.getAttribute("aria-describedby")).toBeTruthy();
     const description = document.getElementById(privacy.getAttribute("aria-describedby")!.split(" ")[0])!;
-    expect(description.textContent).toContain("동의를 거부할 수 있어요. 다만 동의하지 않으면 신청할 수 없어요.");
+    expect(description.textContent).toContain("동의를 거부할 수 있습니다. 다만 동의하지 않으면 신청할 수 없습니다.");
   });
   test("만 14세 이상 확인 칸은 개인정보 동의 칸과 따로, 그 앞에 있다(D75)", () => {
     setup();
-    const age = screen.getByRole("checkbox", { name: /만 14세 이상이에요/ }) as HTMLInputElement;
-    const privacy = screen.getByRole("checkbox", { name: /개인정보 수집·이용에 동의합니다/ });
+    const age = screen.getByRole("checkbox", { name: /만 14세 이상입니다/ }) as HTMLInputElement;
+    const privacy = screen.getByRole("checkbox", { name: "(필수) 개인정보 수집·이용에 동의합니다" });
     expect(age).not.toBe(privacy);
     expect(age.name).toBe("isAge14OrOver");
     expect(age.checked).toBe(false);
@@ -113,6 +113,64 @@ describe("칸", () => {
     expect(checkboxes.indexOf(age)).toBe(checkboxes.indexOf(privacy) - 1);
     // 설명이 없는 칸이라 오류가 없을 때는 이어 읽을 문구가 없다
     expect(age.getAttribute("aria-describedby")).toBeNull();
+  });
+
+  test("선택 동의는 마케팅 목적 개인정보 동의와 광고성 정보 수신 동의 두 칸이고, 처음엔 둘 다 꺼져 있으며 서로 묶이지 않는다(D80)", async () => {
+    const user = setup();
+    const names = screen.getAllByRole("checkbox").map((box) => (box as HTMLInputElement).name);
+    expect(names).toEqual(["isAge14OrOver", "agreedToPrivacy", "agreedToMarketing", "agreedToAdvertising"]);
+    const marketing = screen.getByRole("checkbox", { name: "(선택) 마케팅 목적 개인정보 수집·이용에 동의합니다" }) as HTMLInputElement;
+    const advertising = screen.getByRole("checkbox", { name: "(선택) 천지문의 광고성 정보 수신에 동의합니다" }) as HTMLInputElement;
+    expect(marketing.checked).toBe(false);
+    expect(advertising.checked).toBe(false);
+    await user.click(advertising);
+    expect(advertising.checked).toBe(true);
+    expect(marketing.checked).toBe(false);
+  });
+
+  test("동의 설명은 처음에 접혀 있고, 화살표 버튼을 누르면 펼쳐지며 체크는 그대로다", async () => {
+    const user = setup();
+    const privacy = screen.getByRole("checkbox", { name: "(필수) 개인정보 수집·이용에 동의합니다" }) as HTMLInputElement;
+    const toggle = screen.getByRole("button", { name: "개인정보 수집·이용 동의 내용 보기" });
+    const description = document.getElementById(toggle.getAttribute("aria-controls")!)!;
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(description.hidden).toBe(true);
+    // 접혀 있어도 체크 칸은 설명을 가리킨다
+    expect(privacy.getAttribute("aria-describedby")).toBe(description.id);
+
+    await user.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(description.hidden).toBe(false);
+    expect(privacy.checked).toBe(false);
+
+    // 칸 이름을 누르면 체크만 바뀌고 펼침 상태는 그대로다
+    await user.click(privacy.labels![0]);
+    expect(privacy.checked).toBe(true);
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+
+    await user.click(toggle);
+    expect(description.hidden).toBe(true);
+    expect(privacy.checked).toBe(true);
+  });
+
+  test("설명이 있는 칸 셋에만 펼치기 버튼이 있다", () => {
+    setup();
+    expect(screen.getAllByRole("button", { name: /내용 보기$/ }).map((button) => button.getAttribute("aria-label"))).toEqual([
+      "개인정보 수집·이용 동의 내용 보기",
+      "마케팅 목적 개인정보 수집·이용 동의 내용 보기",
+      "광고성 정보 수신 동의 내용 보기",
+    ]);
+  });
+
+  test("설명이 접혀 있어도 개인정보 동의 오류 문구는 보인다", async () => {
+    const user = setup();
+    await user.click(submitButton());
+    const privacy = screen.getByRole("checkbox", { name: "(필수) 개인정보 수집·이용에 동의합니다" });
+    expect(screen.getByRole("button", { name: "개인정보 수집·이용 동의 내용 보기" }).getAttribute("aria-expanded")).toBe("false");
+    const errorId = privacy.getAttribute("aria-describedby")!.split(" ")[1];
+    const error = document.getElementById(errorId)!;
+    expect(error.textContent).toBeTruthy();
+    expect(error.closest("[hidden]")).toBeNull();
   });
 
   test("체크 칸 둘레의 넓힌 자리를 눌러도 체크가 바뀌고, 칸마다 label은 보이는 글 하나뿐이다(4-1, 4-2)", async () => {
@@ -151,7 +209,7 @@ describe("칸별 오류 표시", () => {
   test("만 14세 이상 확인 칸만 비우면 요청을 보내지 않고 그 칸으로 초점을 옮긴다(D75)", async () => {
     const user = setup();
     await fillValid(user);
-    const age = screen.getByRole("checkbox", { name: /만 14세 이상이에요/ });
+    const age = screen.getByRole("checkbox", { name: /만 14세 이상입니다/ });
     await user.click(age);
     await user.click(submitButton());
 
@@ -161,7 +219,7 @@ describe("칸별 오류 표시", () => {
     const describedBy = age.getAttribute("aria-describedby")!;
     expect(document.getElementById(describedBy)?.textContent).toBeTruthy();
     // 개인정보 동의 칸은 체크했으니 오류가 없다
-    const privacy = screen.getByRole("checkbox", { name: /개인정보 수집·이용에 동의합니다/ });
+    const privacy = screen.getByRole("checkbox", { name: "(필수) 개인정보 수집·이용에 동의합니다" });
     expect(privacy.getAttribute("aria-invalid")).toBeNull();
     expect(document.activeElement).toBe(age);
   });
@@ -276,6 +334,7 @@ describe("보내는 중", () => {
       isAge14OrOver: true,
       agreedToPrivacy: true,
       agreedToMarketing: false,
+      agreedToAdvertising: false,
     });
 
     const button = submitButton();

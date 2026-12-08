@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { REPOSITORY_GLOBAL_KEY } from "@/lib/applications/repository";
 
+// 미리 찬 자리(D78)는 0으로 두고 실제 신청만 센다. 운영 값은 tests/prefilled-seats.test.ts에서 본다.
+vi.mock("@/lib/applications/event", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/applications/event")>();
+  return { ...actual, PREFILLED_SEATS: Object.fromEntries(actual.SESSION_IDS.map((id) => [id, 0])) };
+});
+
 // 실제 cancel/route.ts의 POST에 실제 Request를 넣고, design.md 5장 취소 응답 표의 상태 코드와 오류 코드를 확인한다.
 // 오류 문구 글자는 확인하지 않는다(D43). 404 두 경우의 본문이 같은지만 글자까지 비교한다(D35).
 

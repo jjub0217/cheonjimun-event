@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
-import { Suspense } from "react";
+import { Fragment, Suspense } from "react";
 import { getApplicationPeriodStatus } from "@/lib/applications/service";
 import { CancelFlow } from "../_components/cancel/CancelFlow";
 import { CancelHeader } from "../_components/cancel/CancelHeader";
@@ -40,7 +40,14 @@ async function LiveCancel() {
   return (
     <>
       <h1 className="mb-3 text-display-m">{notice.title}</h1>
-      <p className="mb-7 text-body-m text-ink-muted">{notice.text}</p>
+      <p className="mb-7 text-body-m text-ink-muted">
+        {notice.lines.map((line, index) => (
+          <Fragment key={line}>
+            {index > 0 && <br />}
+            {line}
+          </Fragment>
+        ))}
+      </p>
       <Link href="/" className={`${buttonClass("brand", "idle")} w-auto! px-7`}>
         신청 페이지 보기
       </Link>

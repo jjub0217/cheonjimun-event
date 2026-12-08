@@ -4,7 +4,8 @@ import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } fr
 import type { SessionId } from "@/lib/applications/event";
 import { parseApplicationInput } from "@/lib/applications/schema";
 import { AlertIcon } from "../AlertIcon";
-import { buttonClass, CheckField, SelectField, TextField } from "../form-fields";
+import { CheckField } from "../check-field";
+import { buttonClass, SelectField, TextField } from "../form-fields";
 import { postJson } from "../request";
 import { ApplyDone } from "./ApplyDone";
 import {
@@ -31,6 +32,7 @@ type Values = {
   isAge14OrOver: boolean;
   agreedToPrivacy: boolean;
   agreedToMarketing: boolean;
+  agreedToAdvertising: boolean;
 };
 
 const EMPTY: Values = {
@@ -41,6 +43,7 @@ const EMPTY: Values = {
   isAge14OrOver: false,
   agreedToPrivacy: false,
   agreedToMarketing: false,
+  agreedToAdvertising: false,
 };
 
 // 틀린 칸으로 초점을 옮길 때의 순서
@@ -52,6 +55,7 @@ const FIELD_ORDER: (keyof Values)[] = [
   "isAge14OrOver",
   "agreedToPrivacy",
   "agreedToMarketing",
+  "agreedToAdvertising",
 ];
 
 // idle: 누를 수 있음, sending: 응답을 기다리는 중, blocked: APPLICATION_CLOSED로 못 누름(D65)
@@ -274,10 +278,11 @@ export function ApplyForm({
           />
         </div>
         <div className="flex flex-col gap-4 rounded-m bg-surface-band p-5">
-          {/* 만 14세 이상인지 스스로 체크한다. 개인정보 동의 칸과 따로 둔다(D75, design.md 4장 칸 표). */}
+          {/* 만 14세 이상인지 스스로 체크한다. 개인정보 동의 칸과 따로 둔다(D75, design.md 4장 칸 표).
+              동의 칸 상자의 글은 모두 합니다체로 맞춘다. 칸 아래 오류 문구는 해요체 그대로다(D79). */}
           <CheckField
             name="isAge14OrOver"
-            label="(필수) 만 14세 이상이에요"
+            label="(필수) 만 14세 이상입니다"
             checked={values.isAge14OrOver}
             error={fieldErrors.isAge14OrOver}
             onChange={(checked) => update("isAge14OrOver", checked)}
@@ -289,15 +294,21 @@ export function ApplyForm({
             <CheckField
               name="agreedToPrivacy"
               label="(필수) 개인정보 수집·이용에 동의합니다"
+              detailsLabel="개인정보 수집·이용 동의 내용 보기"
               description={
                 <>
-                  수집 항목: 이름, 이메일, 학년 · 목적: 진단 회차 안내와 리포트 전달 · 보관 기간: 2027년 2월 28일까지
+                  {/* 뜻 단위로 줄을 나눈다. <br />로 나눠 한 문단 그대로 이어 읽힌다(12-08 사용자 요청). */}
+                  수집 항목: 이름, 이메일, 학년
+                  <br />
+                  목적: 진단 회차 안내와 리포트 전달
+                  <br />
+                  보관 기간: 2027년 2월 28일까지
                   <br />
                   {/* 동의를 거부할 권리와 불이익을 알린다(D50, 개인정보 보호법 제15조 제2항 제4호) */}
-                  동의를 거부할 수 있어요. 다만 동의하지 않으면 신청할 수 없어요.
+                  동의를 거부할 수 있습니다. 다만 동의하지 않으면 신청할 수 없습니다.
                   <br />
-                  이 페이지는 채용 과제용이에요. 적어 주신 내용은 데이터베이스에 저장하지 않아서, 서버가 다시 시작되면
-                  사라져요.
+                  이 페이지는 채용 과제용입니다. 적어 주신 내용은 데이터베이스에 저장하지 않아서, 서버가 다시 시작되면
+                  사라집니다.
                 </>
               }
               checked={values.agreedToPrivacy}
@@ -309,15 +320,50 @@ export function ApplyForm({
             />
           </div>
           <div className="border-t border-line-band pt-4">
+            {/* 선택 동의는 둘로 나눈다. 개인정보 동의와 광고 수신 동의는 따로 받고, 서로 묶지 않는다.
+                광고 수신 동의는 받는 사람이 그것임을 알 수 있게 보내는 방법과 내용을 적는다(D80, 12-08 사용자 결정). */}
             <CheckField
               name="agreedToMarketing"
-              label="(선택) 혜택과 소식 메일 받기"
-              description="동의하지 않아도 신청할 수 있어요."
+              label="(선택) 마케팅 목적 개인정보 수집·이용에 동의합니다"
+              detailsLabel="마케팅 목적 개인정보 수집·이용 동의 내용 보기"
+              description={
+                <>
+                  수집 항목: 이름, 이메일
+                  <br />
+                  목적: 천지문 이벤트와 학습 소식 안내
+                  <br />
+                  보관 기간: 2027년 2월 28일까지
+                  <br />
+                  동의를 거부할 수 있습니다. 동의하지 않아도 신청할 수 있습니다.
+                </>
+              }
               checked={values.agreedToMarketing}
               error={fieldErrors.agreedToMarketing}
               onChange={(checked) => update("agreedToMarketing", checked)}
               inputRef={(element) => {
                 fieldRefs.current.agreedToMarketing = element;
+              }}
+            />
+          </div>
+          <div className="border-t border-line-band pt-4">
+            <CheckField
+              name="agreedToAdvertising"
+              label="(선택) 천지문의 광고성 정보 수신에 동의합니다"
+              detailsLabel="광고성 정보 수신 동의 내용 보기"
+              description={
+                <>
+                  보내는 방법: 이메일
+                  <br />
+                  내용: 천지문 이벤트와 학습 소식
+                  <br />
+                  동의하지 않아도 신청할 수 있습니다.
+                </>
+              }
+              checked={values.agreedToAdvertising}
+              error={fieldErrors.agreedToAdvertising}
+              onChange={(checked) => update("agreedToAdvertising", checked)}
+              inputRef={(element) => {
+                fieldRefs.current.agreedToAdvertising = element;
               }}
             />
           </div>

@@ -101,7 +101,9 @@ function GazeCard() {
           )}
         </div>
         <p className="mt-6 border-t border-line pt-4 text-caption-s text-ink-muted">
-          색으로 표시된 줄에 시선이 오래 머물렀어요. 예시로 만든 화면이에요.
+          색으로 표시된 줄에 시선이 오래 머물렀어요.
+          <br />
+          예시로 만든 화면이에요.
         </p>
       </div>
     </div>

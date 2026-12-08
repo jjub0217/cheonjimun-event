@@ -90,8 +90,9 @@ export function ApplyDone({ applied }: { applied: Applied }) {
       <div className="mb-8 rounded-l border border-line p-6">
         <h3 className="mb-3 text-label">취소하려면</h3>
         <p className="mb-4 text-body-s text-ink-muted">
-          2027년 1월 6일까지 신청 취소 화면에서 취소할 수 있어요. 신청 번호와 신청할 때 적은 이메일 주소가 필요해요. 회차를
-          바꾸려면 먼저 취소한 뒤 다시 신청해 주세요. 다시 신청하는 사이에 자리가 찰 수 있어요.
+          2027년 1월 6일까지 신청 취소 화면에서 취소할 수 있어요. 신청 번호와 신청할 때 적은 이메일 주소가 필요해요.
+          <br />
+          회차를 바꾸려면 먼저 취소한 뒤 다시 신청해 주세요. 다시 신청하는 사이에 자리가 찰 수 있어요.
         </p>
         <Link href="/cancel" className="inline-flex min-h-11 items-center rounded-s text-label underline underline-offset-4">
           신청 취소 화면 열기

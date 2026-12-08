@@ -27,6 +27,8 @@ describe("취소 화면의 기간 밖 안내(D28, D55)", () => {
 
   test("끝난 뒤와 시작 전은 제목, 안내, 버튼 세 줄", () => {
     expect(cancelPeriodNotice("closed")?.title).toBe("신청 기간이 끝났어요");
+    // 뜻 단위로 두 줄: 마감 사실, 이미 신청한 사람이 할 일(12-08 사용자 요청)
+    expect(cancelPeriodNotice("closed")?.lines).toHaveLength(2);
     expect(cancelPeriodNotice("notStarted")?.title).toBe("아직 신청 기간이 아니에요");
   });
 });

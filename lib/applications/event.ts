@@ -7,6 +7,15 @@ export type SessionId = (typeof SESSION_IDS)[number];
 // 회차마다 정원
 export const SESSION_CAPACITY = 30;
 
+// 회차마다 미리 찬 자리(D78). 카드가 모두 "0명 신청"으로 보이지 않게 지어낸 신청 수를 깔아 둔다.
+// 실제 신청은 이 위에 더해진다. 취소는 실제 신청만 빼므로 이 밑으로 내려가지 않는다.
+// 값은 기능 기획 세션이 정했다(12-08). 디자인 시안 예시 22, 11을 따르고 셋째는 덜 찬 회차로 두었다.
+export const PREFILLED_SEATS: Record<SessionId, number> = {
+  "2027-01-09": 22,
+  "2027-01-16": 11,
+  "2027-01-23": 5,
+};
+
 // 신청 기간. 한국 시간으로 판정하려고 시작과 끝 모두 +09:00을 붙여 적는다(D29).
 // 시간대를 빼고 "2027-01-06"만 적으면 UTC 자정, 곧 한국 시간 오전 9시로 읽혀 15시간 일찍 닫힌다.
 export const APPLICATION_PERIOD = {

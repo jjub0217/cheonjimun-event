@@ -11,6 +11,7 @@ export type Application = {
   grade: Grade;
   sessionId: SessionId;
   agreedToMarketing: boolean;
+  agreedToAdvertising: boolean;
   createdAt: Date;
   cancelledAt: Date | null; // 취소하면 지우지 않고 시각을 적는다(D35)
 };

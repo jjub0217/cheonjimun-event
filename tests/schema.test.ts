@@ -12,6 +12,7 @@ const valid = {
   agreedToPrivacy: true,
   isAge14OrOver: true,
   agreedToMarketing: false,
+  agreedToAdvertising: false,
 };
 
 // 실패한 칸 이름만 골라 정렬해 돌려준다
@@ -141,6 +142,31 @@ describe("신청 입력값 규칙", () => {
 
     it("참거짓 값이 아니면 agreedToMarketing 칸 오류", () => {
       expect(failedFields({ ...valid, agreedToMarketing: "yes" })).toEqual(["agreedToMarketing"]);
+    });
+  });
+
+  describe("광고성 정보 수신 동의(D80)", () => {
+    it("보내지 않으면 false로 본다", () => {
+      const { agreedToAdvertising: _omit, ...withoutAdvertising } = valid;
+      const result = parseApplicationInput(withoutAdvertising);
+      expect(result.ok && result.data.agreedToAdvertising).toBe(false);
+    });
+
+    it("참거짓 값이 아니면 agreedToAdvertising 칸 오류", () => {
+      expect(failedFields({ ...valid, agreedToAdvertising: "yes" })).toEqual(["agreedToAdvertising"]);
+    });
+
+    // 마케팅 목적 개인정보 이용 동의(agreedToMarketing)와 광고성 정보 수신 동의는 따로 받는다(D80)
+    it.each([
+      [true, false],
+      [false, true],
+      [true, true],
+    ])("마케팅 목적 이용 %s, 광고성 정보 수신 %s를 서로 묶지 않고 그대로 받는다", (agreedToMarketing, agreedToAdvertising) => {
+      const result = parseApplicationInput({ ...valid, agreedToMarketing, agreedToAdvertising });
+      expect(result.ok && [result.data.agreedToMarketing, result.data.agreedToAdvertising]).toEqual([
+        agreedToMarketing,
+        agreedToAdvertising,
+      ]);
     });
   });
 

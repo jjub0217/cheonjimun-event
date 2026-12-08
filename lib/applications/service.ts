@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { APPLICATION_PERIOD, SESSION_CAPACITY, SESSION_IDS, type SessionId } from "./event";
+import { APPLICATION_PERIOD, PREFILLED_SEATS, SESSION_CAPACITY, SESSION_IDS, type SessionId } from "./event";
 import { applicationRepository, type Application, type ApplicationRepository } from "./repository";
 import type { ApplicationInput, CancelInput } from "./schema";
 
@@ -22,6 +22,8 @@ export type CancelResult = { ok: true; application: CancelledApplication } | { o
 export type ServiceDeps = {
   repository: ApplicationRepository;
   now: () => Date;
+  // 회차마다 미리 찬 자리(D78). 넘기지 않은 회차는 0이다. 운영 서비스만 PREFILLED_SEATS를 넘긴다.
+  prefilledSeats?: Partial<Record<SessionId, number>>;
 };
 
 // 시작 시각과 마감 시각은 둘 다 기간 안으로 본다. 두 값 모두 +09:00이 붙어 있어 서버 시간대와 상관없다(D29).
@@ -34,11 +36,13 @@ export function getApplicationPeriodStatus(now: Date): PeriodStatus {
 
 const normalizeEmail = (email: string) => email.trim().toLowerCase();
 
-export function createApplicationService({ repository, now }: ServiceDeps) {
+export function createApplicationService({ repository, now, prefilledSeats = {} }: ServiceDeps) {
   // 취소된 신청은 중복과 정원에서 뺀다(D35)
   const activeApplications = () => repository.list().filter((application) => application.cancelledAt === null);
 
-  const countActive = (sessionId: SessionId) =>
+  // 찬 자리 = 미리 찬 자리 + 취소되지 않은 실제 신청(D78)
+  const countTaken = (sessionId: SessionId) =>
+    (prefilledSeats[sessionId] ?? 0) +
     activeApplications().filter((application) => application.sessionId === sessionId).length;
 
   return {
@@ -52,7 +56,7 @@ export function createApplicationService({ repository, now }: ServiceDeps) {
         return { ok: false, code: "DUPLICATE_APPLICATION" };
       }
 
-      if (countActive(input.sessionId) >= SESSION_CAPACITY) return { ok: false, code: "SESSION_FULL" };
+      if (countTaken(input.sessionId) >= SESSION_CAPACITY) return { ok: false, code: "SESSION_FULL" };
 
       const application: Application = {
         id: `app_${randomUUID()}`,
@@ -61,6 +65,7 @@ export function createApplicationService({ repository, now }: ServiceDeps) {
         grade: input.grade,
         sessionId: input.sessionId,
         agreedToMarketing: input.agreedToMarketing,
+        agreedToAdvertising: input.agreedToAdvertising,
         createdAt,
         cancelledAt: null,
       };
@@ -92,7 +97,7 @@ export function createApplicationService({ repository, now }: ServiceDeps) {
     // 회차마다 남은 자리. 페이지를 그리는 서버 코드가 불러 화면에 넣는다(D27).
     countRemainingSeats(): Record<SessionId, number> {
       return Object.fromEntries(
-        SESSION_IDS.map((sessionId) => [sessionId, SESSION_CAPACITY - countActive(sessionId)]),
+        SESSION_IDS.map((sessionId) => [sessionId, SESSION_CAPACITY - countTaken(sessionId)]),
       ) as Record<SessionId, number>;
     },
   };
@@ -104,4 +109,5 @@ export type ApplicationService = ReturnType<typeof createApplicationService>;
 export const applicationService = createApplicationService({
   repository: applicationRepository,
   now: () => new Date(),
+  prefilledSeats: PREFILLED_SEATS,
 });
