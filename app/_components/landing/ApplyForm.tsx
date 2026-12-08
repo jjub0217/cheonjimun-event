@@ -64,8 +64,9 @@ export function ApplyForm({
 }: {
   remaining: Record<SessionId, number>;
   intro?: ReactNode;
-  // 완료 화면을 그린 뒤 한 번 부른다. 6구역이 그 뒤로 폼을 안내로 바꾸지 않게 하려는 것이다.
-  onApplied?: () => void;
+  // 201을 받으면 신청 결과로 한 번 부른다. 6구역(LiveApplySlot)이 완료 화면을 그린다.
+  // 기다리는 사이 폼이 안내로 바뀌어 이 컴포넌트가 사라졌어도 번호를 잃지 않게 하려는 것이다(D38).
+  onApplied?: (applied: Applied) => void;
   // SESSION_FULL을 받으면 그 회차로 부른다. 5구역 카드까지 마감으로 바꾸고 API를 다시 부른다(D68).
   onSessionFull?: (sessionId: SessionId) => void;
 }) {
@@ -151,7 +152,7 @@ export function ApplyForm({
       if (result) {
         appliedRef.current = true;
         setApplied(result);
-        onApplied?.();
+        onApplied?.(result);
         return;
       }
     }

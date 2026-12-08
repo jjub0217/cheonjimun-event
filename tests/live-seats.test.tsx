@@ -188,6 +188,20 @@ describe("폼과 안내 바꾸기(D41, D28)", () => {
     expect(screen.getByLabelText("진단 회차")).toBeTruthy();
   });
 
+  test("신청을 기다리는 사이 값이 마감으로 바뀌어도, 뒤에 201이 오면 완료 화면과 번호를 보여 준다", async () => {
+    const user = renderPage();
+    await fillValid(user);
+    await user.click(screen.getByRole("button", { name: "무료 실전 진단 신청하기" }));
+    // 요청 순서: 0 = 페이지가 열릴 때의 GET, 1 = 신청 POST
+    await fake.respond(0, sessionsBody(ALL_FULL));
+    expect(screen.getByText(NOTICE_ALL_FULL)).toBeTruthy();
+
+    await fake.respond(1, json(201, { applicationId: APPLICATION_ID, sessionId: "2027-01-16", createdAt: "x" }));
+    expect(screen.getByRole("heading", { name: "신청이 끝났어요" })).toBeTruthy();
+    expect(screen.getByText(APPLICATION_ID)).toBeTruthy();
+    expect(screen.queryByText(NOTICE_ALL_FULL)).toBeNull();
+  });
+
   test("완료 화면이 뜬 뒤 늦게 온 값이 마감이라도 완료 화면을 둔다", async () => {
     const user = renderPage();
     await fillValid(user);
