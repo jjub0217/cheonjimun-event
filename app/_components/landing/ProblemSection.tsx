@@ -54,8 +54,8 @@ const PROBLEMS: Problem[] = [
 
 export function ProblemSection() {
   return (
-    <section className={`${container} ${sectionPadding}`}>
-      <h2 className="mb-4 text-display-m">문제를 맞혔어도, 정답의 근거가 되는 문단을 읽었는지는 알 수 없어요</h2>
+    <section aria-labelledby="problem-heading" className={`${container} ${sectionPadding}`}>
+      <h2 id="problem-heading" className="mb-4 text-display-m">문제를 맞혔어도, 정답의 근거가 되는 문단을 읽었는지는 알 수 없어요</h2>
       <p className="mb-10 max-w-[34em] text-body-l text-ink-muted">
         채점표에는 O와 X만 남아요. 그래서 다음 시험에서 무엇을 보완해야 할지 알기 어려워요.
       </p>

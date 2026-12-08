@@ -13,13 +13,25 @@ export type CheckFieldProps = {
   description?: ReactNode;
   // 펼치기 버튼의 이름. 예: "개인정보 수집·이용 동의 내용 보기". 설명이 있는 칸에만 준다.
   detailsLabel?: string;
+  // 반드시 체크할 칸(만 14세, 개인정보 동의)이면 aria-required로 알린다(이슈 #178).
+  required?: boolean;
   checked: boolean;
   error?: string;
   onChange: (checked: boolean) => void;
   inputRef: (element: HTMLInputElement | null) => void;
 };
 
-export function CheckField({ name, label, description, detailsLabel, checked, error, onChange, inputRef }: CheckFieldProps) {
+export function CheckField({
+  name,
+  label,
+  description,
+  detailsLabel,
+  required,
+  checked,
+  error,
+  onChange,
+  inputRef,
+}: CheckFieldProps) {
   const id = useId();
   const descriptionId = `${id}-description`;
   const errorId = `${id}-error`;
@@ -40,6 +52,7 @@ export function CheckField({ name, label, description, detailsLabel, checked, er
             type="checkbox"
             checked={checked}
             onChange={(event) => onChange(event.target.checked)}
+            aria-required={required ? true : undefined}
             aria-invalid={error ? true : undefined}
             // 설명이 접혀 숨어 있어도 가리킨다. 숨은 요소도 설명으로는 읽힌다(Chrome 접근성 트리로 확인).
             aria-describedby={[description ? descriptionId : null, error ? errorId : null].filter(Boolean).join(" ") || undefined}

@@ -13,12 +13,12 @@ import {
 // 어두운 면에서는 그림자를 쓰지 않고 면의 밝기 차이(focus-surface, focus-surface-raised)로 층을 나눈다.
 export function ReportPreview() {
   return (
-    <section data-zone="dark" className="bg-focus-surface">
+    <section aria-labelledby="report-heading" data-zone="dark" className="bg-focus-surface">
       <div className={`${container} ${sectionPadding}`}>
         <p className="mb-4 inline-block rounded-pill bg-focus-surface-raised px-4 py-2 text-caption font-bold text-focus-brand">
           진단이 끝나면 받는 리포트
         </p>
-        <h2 className="mb-4 text-display-m text-focus-ink">문제마다 근거 문단을 읽었는지 보여 줘요</h2>
+        <h2 id="report-heading" className="mb-4 text-display-m text-focus-ink">문제마다 근거 문단을 읽었는지 보여 줘요</h2>
         <p className="mb-10 max-w-[34em] text-body-l text-focus-ink-muted">
           아래는 리포트 화면을 미리 보여 주는 예시예요.
           <br />

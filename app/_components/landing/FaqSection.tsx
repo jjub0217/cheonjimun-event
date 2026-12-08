@@ -52,9 +52,9 @@ const FAQS: { question: string; answer: ReactNode }[] = [
 
 export function FaqSection() {
   return (
-    <section className="bg-surface-band">
+    <section aria-labelledby="faq-heading" className="bg-surface-band">
       <div className={`mx-auto w-full max-w-[760px] px-6 ${sectionPadding}`}>
-        <h2 className="mb-8 text-display-m">자주 묻는 질문</h2>
+        <h2 id="faq-heading" className="mb-8 text-display-m">자주 묻는 질문</h2>
         <dl className="flex flex-col gap-3">
           {FAQS.map((faq) => (
             <div key={faq.question} className="rounded-m bg-surface-card p-6">

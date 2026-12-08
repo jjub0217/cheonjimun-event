@@ -228,6 +228,7 @@ export function ApplyForm({
       <form noValidate onSubmit={submit} className="flex flex-col gap-6">
         <TextField
           label="이름"
+          required
           name="name"
           autoComplete="name"
           placeholder="홍길동"
@@ -240,6 +241,7 @@ export function ApplyForm({
         />
         <TextField
           label="이메일"
+          required
           name="email"
           type="email"
           autoComplete="email"
@@ -255,6 +257,7 @@ export function ApplyForm({
         <div className="flex flex-wrap gap-4">
           <SelectField
             label="학년"
+            required
             name="grade"
             options={GRADE_OPTIONS.map((option) => ({ ...option, full: false }))}
             help="2027년 3월 기준 학년을 골라 주세요."
@@ -267,6 +270,7 @@ export function ApplyForm({
           />
           <SelectField
             label="진단 회차"
+            required
             name="sessionId"
             options={options}
             value={values.sessionId}
@@ -283,6 +287,7 @@ export function ApplyForm({
           <CheckField
             name="isAge14OrOver"
             label="(필수) 만 14세 이상입니다"
+            required
             checked={values.isAge14OrOver}
             error={fieldErrors.isAge14OrOver}
             onChange={(checked) => update("isAge14OrOver", checked)}
@@ -294,6 +299,7 @@ export function ApplyForm({
             <CheckField
               name="agreedToPrivacy"
               label="(필수) 개인정보 수집·이용에 동의합니다"
+              required
               detailsLabel="개인정보 수집·이용 동의 내용 보기"
               description={
                 <>

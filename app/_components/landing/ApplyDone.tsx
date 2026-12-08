@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import type { Applied } from "./apply-data";
+import { APPLY_HEADING_ID, type Applied } from "./apply-data";
 import { sessionWithTime } from "./schedule-data";
 
 // "복사했어요"를 보여 주는 시간. 다 지나면 "번호 복사하기"로 돌아온다.
@@ -45,7 +45,7 @@ export function ApplyDone({ applied }: { applied: Applied }) {
       <p className="mb-5 inline-flex items-center rounded-pill bg-read-surface px-4 py-2 text-caption font-bold text-read-ink">
         신청 완료
       </p>
-      <h2 ref={headingRef} tabIndex={-1} className="mb-3 text-display-m">
+      <h2 id={APPLY_HEADING_ID} ref={headingRef} tabIndex={-1} className="mb-3 text-display-m">
         신청이 끝났어요
       </h2>
       <p className="mb-8 text-body-m text-ink-muted">{session} 회차로 신청했어요.</p>
