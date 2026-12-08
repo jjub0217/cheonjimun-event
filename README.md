@@ -6,6 +6,8 @@
 - 배포 주소: https://cheonjimun-event-three.vercel.app
 - 기술: Next.js 16 (App Router), TypeScript, Tailwind CSS v4, Zod, Vitest
 
+괄호 안의 D 번호(예: D12)는 결정 기록 [docs/decisions.md](./docs/decisions.md)의 항목 번호입니다. 무엇을 왜 그렇게 정했는지, 어떤 후보를 버렸는지가 적혀 있습니다.
+
 ## 1. 의도
 
 ### 대상 사용자
