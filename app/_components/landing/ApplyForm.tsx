@@ -274,10 +274,11 @@ export function ApplyForm({
           />
         </div>
         <div className="flex flex-col gap-4 rounded-m bg-surface-band p-5">
-          {/* 만 14세 이상인지 스스로 체크한다. 개인정보 동의 칸과 따로 둔다(D75, design.md 4장 칸 표). */}
+          {/* 만 14세 이상인지 스스로 체크한다. 개인정보 동의 칸과 따로 둔다(D75, design.md 4장 칸 표).
+              동의 칸 상자의 글은 모두 합니다체로 맞춘다. 칸 아래 오류 문구는 해요체 그대로다(D79). */}
           <CheckField
             name="isAge14OrOver"
-            label="(필수) 만 14세 이상이에요"
+            label="(필수) 만 14세 이상입니다"
             checked={values.isAge14OrOver}
             error={fieldErrors.isAge14OrOver}
             onChange={(checked) => update("isAge14OrOver", checked)}
@@ -299,10 +300,10 @@ export function ApplyForm({
                   보관 기간: 2027년 2월 28일까지
                   <br />
                   {/* 동의를 거부할 권리와 불이익을 알린다(D50, 개인정보 보호법 제15조 제2항 제4호) */}
-                  동의를 거부할 수 있어요. 다만 동의하지 않으면 신청할 수 없어요.
+                  동의를 거부할 수 있습니다. 다만 동의하지 않으면 신청할 수 없습니다.
                   <br />
-                  이 페이지는 채용 과제용이에요. 적어 주신 내용은 데이터베이스에 저장하지 않아서, 서버가 다시 시작되면
-                  사라져요.
+                  이 페이지는 채용 과제용입니다. 적어 주신 내용은 데이터베이스에 저장하지 않아서, 서버가 다시 시작되면
+                  사라집니다.
                 </>
               }
               checked={values.agreedToPrivacy}
@@ -317,7 +318,7 @@ export function ApplyForm({
             <CheckField
               name="agreedToMarketing"
               label="(선택) 혜택과 소식 메일 받기"
-              description="동의하지 않아도 신청할 수 있어요."
+              description="동의하지 않아도 신청할 수 있습니다."
               checked={values.agreedToMarketing}
               error={fieldErrors.agreedToMarketing}
               onChange={(checked) => update("agreedToMarketing", checked)}

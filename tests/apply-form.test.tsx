@@ -60,7 +60,7 @@ async function fillValid(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText("이메일"), "student@example.com");
   await user.selectOptions(screen.getByLabelText("학년"), "high2");
   await user.selectOptions(screen.getByLabelText("진단 회차"), "2027-01-16");
-  await user.click(screen.getByRole("checkbox", { name: /만 14세 이상이에요/ }));
+  await user.click(screen.getByRole("checkbox", { name: /만 14세 이상입니다/ }));
   await user.click(screen.getByRole("checkbox", { name: /개인정보 수집·이용에 동의합니다/ }));
 }
 
@@ -100,11 +100,11 @@ describe("칸", () => {
     const privacy = screen.getByRole("checkbox", { name: /개인정보 수집·이용에 동의합니다/ });
     expect(privacy.getAttribute("aria-describedby")).toBeTruthy();
     const description = document.getElementById(privacy.getAttribute("aria-describedby")!.split(" ")[0])!;
-    expect(description.textContent).toContain("동의를 거부할 수 있어요. 다만 동의하지 않으면 신청할 수 없어요.");
+    expect(description.textContent).toContain("동의를 거부할 수 있습니다. 다만 동의하지 않으면 신청할 수 없습니다.");
   });
   test("만 14세 이상 확인 칸은 개인정보 동의 칸과 따로, 그 앞에 있다(D75)", () => {
     setup();
-    const age = screen.getByRole("checkbox", { name: /만 14세 이상이에요/ }) as HTMLInputElement;
+    const age = screen.getByRole("checkbox", { name: /만 14세 이상입니다/ }) as HTMLInputElement;
     const privacy = screen.getByRole("checkbox", { name: /개인정보 수집·이용에 동의합니다/ });
     expect(age).not.toBe(privacy);
     expect(age.name).toBe("isAge14OrOver");
@@ -151,7 +151,7 @@ describe("칸별 오류 표시", () => {
   test("만 14세 이상 확인 칸만 비우면 요청을 보내지 않고 그 칸으로 초점을 옮긴다(D75)", async () => {
     const user = setup();
     await fillValid(user);
-    const age = screen.getByRole("checkbox", { name: /만 14세 이상이에요/ });
+    const age = screen.getByRole("checkbox", { name: /만 14세 이상입니다/ });
     await user.click(age);
     await user.click(submitButton());
 
