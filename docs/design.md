@@ -79,6 +79,8 @@
 
 ## 5. API 설계
 
+호출하는 쪽이 알아야 할 규격(칸, 값 목록, 오류 코드, 호출 순서)만 모은 문서는 [api.md](./api.md)다. 이 장은 그렇게 정한 이유를 적는다. 규격을 바꾸면 두 문서를 함께 고친다.
+
 ### 주소
 
 `POST /api/applications` : 신청 하나를 만든다. Next.js Route Handler(`app/api/applications/route.ts`).
