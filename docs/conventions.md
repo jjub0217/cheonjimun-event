@@ -36,6 +36,7 @@
 | refactor | 동작은 그대로, 구조만 정리 | refactor/12--split-service |
 | docs | 문서만 고침 | docs/2--day1-decisions |
 | chore | 빌드, CI/CD, 의존성, 저장소 설정 | chore/1--github-templates |
+| test | 테스트만 더하거나 고침 | test/80--concurrent-signup |
 
 - **화면을 바꾸는 작업은 `docs/`, `chore/`로 만들지 않는다**(미리보기 배포가 없다. D62).
 
@@ -116,12 +117,12 @@
 AI 리뷰 작업은 글 파일 전체를 **한 파일 30,000바이트까지만** 함께 보낸다. 그보다 큰 파일은 바뀐 부분만 본다. 그래서 그 파일 **안에서** 두 곳이 어긋나는 것을 구조적으로 못 본다.
 
 ```
-decisions.md       248,242바이트   8.3배    ← 전체를 못 봄
+decisions.md       248,656바이트   8.3배    ← 전체를 못 봄
 design-landing.md   49,159바이트   1.6배    ← 전체를 못 봄
-design-visual.md    57,299바이트   1.9배    ← 전체를 못 봄
-design.md           38,109바이트   1.3배    ← 전체를 못 봄
-plan.md             34,479바이트   1.1배    ← 전체를 못 봄
-sessions.md          9,497바이트           전체를 봄
+design-visual.md    57,355바이트   1.9배    ← 전체를 못 봄
+design.md           38,092바이트   1.3배    ← 전체를 못 봄
+plan.md             34,773바이트   1.1배    ← 전체를 못 봄
+sessions.md          9,454바이트           전체를 봄
 conventions.md     이 파일 자신            전체를 봄
 ```
 
