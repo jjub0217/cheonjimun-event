@@ -1,6 +1,7 @@
 "use client";
 
 import type { SessionId } from "@/lib/applications/event";
+import type { PeriodStatus } from "@/lib/applications/service";
 import { useLiveSeats, type Seats } from "./live-seats";
 import { SESSION_CARDS, SESSION_TIME, seatStatus, type SeatStatus } from "./schedule-data";
 
@@ -8,11 +9,11 @@ import { SESSION_CARDS, SESSION_TIME, seatStatus, type SeatStatus } from "./sche
 // 브라우저가 GET /api/sessions로 다시 읽은 값과 SESSION_FULL 뒤 마감 표시로 바뀐다(D67, D68).
 export function LiveSessionCardList({ initial }: { initial: Seats }) {
   const seats = useLiveSeats(initial);
-  return <SessionCardList remaining={seats.remaining} />;
+  return <SessionCardList remaining={seats.remaining} period={seats.period} />;
 }
 
 // remaining이 없으면 자리 수를 읽는 동안 보여 주는 자리다. 날짜와 시간만 그리고 막대와 자리 줄은 비워 둔다.
-export function SessionCardList({ remaining }: { remaining?: Record<SessionId, number> }) {
+export function SessionCardList({ remaining, period }: { remaining?: Record<SessionId, number>; period?: PeriodStatus }) {
   return (
     // 768px 미만은 한 장씩, 768px 이상은 세 장을 한 줄에 둔다. 2장과 1장으로 갈라지지 않게 한다(2-6 캡처).
     // 768px에서 카드 안 폭은 약 179px이고 가장 긴 자리 줄은 175px이라 한 줄에 들어간다.
@@ -24,7 +25,7 @@ export function SessionCardList({ remaining }: { remaining?: Record<SessionId, n
             <span className="text-title-m font-normal text-ink-muted"> {card.weekday}</span>
           </p>
           <p className="mb-5 text-body-s text-ink-muted">{SESSION_TIME}</p>
-          <SeatsLine status={remaining ? seatStatus(remaining[card.id]) : undefined} />
+          <SeatsLine status={remaining && period ? seatStatus(remaining[card.id], period) : undefined} />
         </li>
       ))}
     </ul>
