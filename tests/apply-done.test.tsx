@@ -55,9 +55,10 @@ describe("신청 완료 화면", () => {
       expect(link.getAttribute("target")).toBe("_blank");
       expect(link.getAttribute("rel")).toBe("noopener noreferrer");
       expect(link.closest("li")?.textContent).toMatch(/^천지문 앱을 설치해요\./);
-      // 배지 그림은 이름에 섞이지 않게 alt=""로 둔다. 링크 이름은 아래 문구 하나만 읽힌다.
+      // 배지만 두고 링크 이름은 배지 alt에서 온다. 배지 아래 보이는 문구는 없다.
       const badge = link.querySelector("img");
-      expect(badge?.getAttribute("alt")).toBe("");
+      expect(badge?.getAttribute("alt")).toBe(name.replace("(새 창으로 열림)", ""));
+      expect(link.textContent).toBe("(새 창으로 열림)");
     }
   });
 

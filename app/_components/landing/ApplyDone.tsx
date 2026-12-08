@@ -145,8 +145,8 @@ export function ApplyDone({ applied }: { applied: Applied }) {
             링크 글자는 한 줄로 묶는다. 360px에서 "천지문 / 받기"로 갈라졌다. */}
         <li>
           천지문 앱을 설치해요.
-          {/* 배지와 아래 문구를 한 링크로 묶는다. 배지는 alt=""로 두고 링크 이름은 문구 하나만 읽힌다.
-              배지 둘레 여백은 배지 높이의 4분의 1(10px) 이상 둔다(구글 규칙). */}
+          {/* 배지만 둔다(배지 아래 문구는 12-08 사용자 결정으로 뺐다). 링크 이름은 배지 alt와 "(새 창으로 열림)"이다.
+              배지 둘레 여백은 배지 높이의 4분의 1(10px) 이상 둔다(구글 규칙). 누르는 자리는 위아래 2px씩 더해 44px. */}
           <span className="mt-3 flex flex-wrap gap-x-6 gap-y-4">
             {STORE_LINKS.map((store) => (
               <a
@@ -154,20 +154,17 @@ export function ApplyDone({ applied }: { applied: Applied }) {
                 href={store.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex flex-col items-start gap-1.5 rounded-s"
+                className="flex rounded-s py-0.5"
               >
                 <Image
                   src={store.badge}
-                  alt=""
+                  alt={store.label}
                   width={store.width}
                   height={store.height}
                   unoptimized
                   className={store.bleed ? "-my-1.5 h-[52px] w-auto" : "h-10 w-auto"}
                 />
-                <span className="text-caption text-ink-muted">
-                  {store.label}
-                  <span className="sr-only">(새 창으로 열림)</span>
-                </span>
+                <span className="sr-only">(새 창으로 열림)</span>
               </a>
             ))}
           </span>
