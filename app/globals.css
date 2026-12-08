@@ -20,7 +20,7 @@
   --font-weight-*: initial;
 
   /* 색 35개(2장). brand-soft, line-field는 "쓰지 않는다"라서 만들지 않는다. */
-  /* 면과 글자 */
+  /* 배경과 글자 */
   --color-surface-page: #ffffff;
   --color-surface-band: #f7f5fd;
   --color-surface-card: #ffffff;
@@ -42,7 +42,7 @@
   --color-unread-surface: #fbecf3;
   --color-unread-ink: #b03a68;
   --color-unread-line: #f3d7e3;
-  /* 어두운 구역(시선 리포트 구역만) */
+  /* 어두운 구역(시선 리포트 구역과 푸터) */
   --color-focus-surface: #212226;
   --color-focus-surface-raised: #2a2d32;
   --color-focus-track: #34363d;
@@ -165,7 +165,7 @@
 
   /*
    * 초점 테두리(4장, 10장). 글쇠로 옮겨 갔을 때 즉시 보여 주고 없애지 않는다.
-   * 밝은 면은 focus-ring, 어두운 구역(data-zone="dark")은 focus-brand를 쓴다.
+   * 밝은 배경은 focus-ring, 어두운 구역(data-zone="dark")은 focus-brand를 쓴다.
    * focus-ring은 focus-surface 위에서 1.98대 1이라 기준 3대 1에 못 미친다.
    */
   :focus-visible {

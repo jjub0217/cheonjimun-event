@@ -96,7 +96,7 @@ describe("GET /api/sessions", () => {
     expect((await readSessions()).period).toBe(status);
   });
 
-  it("캐시하지 말라는 머리글(Cache-Control: no-store)을 붙인다", async () => {
+  it("캐시하지 말라는 응답 헤더(Cache-Control: no-store)를 붙인다", async () => {
     expect((await GET()).headers.get("Cache-Control")).toBe("no-store");
   });
 

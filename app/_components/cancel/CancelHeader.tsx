@@ -2,7 +2,7 @@ import Link from "next/link";
 import { container } from "../ui";
 import { Mascot } from "../landing/Mascot";
 
-// 신청 취소 화면의 머리글(design-visual.md 9장, D56). 다섯 상태에서 모두 같다.
+// 신청 취소 화면의 헤더(design-visual.md 9장, D56). 다섯 상태에서 모두 같다.
 // 이 화면에 오는 사람은 이미 신청한 사람이라 신청 버튼 대신 돌아가는 링크를 둔다.
 export function CancelHeader() {
   return (

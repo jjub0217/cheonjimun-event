@@ -1,7 +1,7 @@
 import { container } from "../ui";
 
-// 8구역 바닥글(design-landing.md 3장 8구역). 어두운 면이라 data-zone="dark"로 초점 테두리를 focus-brand로 바꾼다(4장).
-// 깃허브 저장소 링크는 10장 "어두운 면 버튼"(바탕 focus-brand, 글자 focus-surface, 테두리와 그림자 없음)으로 둔다(D33).
+// 8구역 푸터(design-landing.md 3장 8구역). 어두운 배경이라 data-zone="dark"로 초점 테두리를 focus-brand로 바꾼다(4장).
+// 깃허브 저장소 링크는 10장 "어두운 배경용 버튼"(바탕 focus-brand, 글자 focus-surface, 테두리와 그림자 없음)으로 둔다(D33).
 // 같은 탭에서 연다. 새 탭으로 열면 뒤로 가기로 돌아올 수 없고 "새 창으로 열림" 안내를 따로 붙여야 한다.
 export function SiteFooter() {
   return (

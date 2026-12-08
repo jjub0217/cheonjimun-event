@@ -1,7 +1,7 @@
 // 마스코트 "문단이". 이 과제를 위해 디자인 세션이 새로 그린 그림이다(design-visual.md 1장).
 // 장식이라 화면 읽기 프로그램은 건너뛴다(aria-hidden). 안 보여도 놓치는 내용이 없다.
 
-// header: 머리글, hero: 첫 화면 시선 카드 옆, bubble: 6구역 응원 말풍선(노란 테두리, 글줄 없음)
+// header: 헤더, hero: 첫 화면 시선 카드 옆, bubble: 6구역 응원 말풍선(노란 테두리, 글줄 없음)
 type Variant = "header" | "hero" | "bubble";
 
 export function Mascot({ variant, className }: { variant: Variant; className?: string }) {
