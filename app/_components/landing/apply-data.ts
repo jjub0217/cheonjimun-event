@@ -68,10 +68,12 @@ export type FormError = {
   fields: Record<string, string>;
   // 신청 버튼을 못 누르게 할지(D65). APPLICATION_CLOSED 하나뿐이다.
   blocksButton: boolean;
+  // SESSION_FULL인지. 맞으면 폼이 그 회차를 마감으로 바꾼다(D68).
+  sessionFull: boolean;
 };
 
 export function noResponseError(): FormError {
-  return { message: NO_RESPONSE_MESSAGE, fields: {}, blocksButton: false };
+  return { message: NO_RESPONSE_MESSAGE, fields: {}, blocksButton: false, sessionFull: false };
 }
 
 // 성공 응답(201)의 본문. 신청 번호와 회차를 돌려준다.
@@ -97,6 +99,7 @@ export function readFormError(body: unknown): FormError {
     message: known && typeof message === "string" ? message : INTERNAL_ERROR_MESSAGE,
     fields: readFields(fields),
     blocksButton: code === "APPLICATION_CLOSED",
+    sessionFull: code === "SESSION_FULL",
   };
 }
 

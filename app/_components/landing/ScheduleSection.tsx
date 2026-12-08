@@ -1,13 +1,14 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { applicationService } from "@/lib/applications/service";
-import { SESSION_CAPACITY, type SessionId } from "@/lib/applications/event";
+import { SESSION_CAPACITY } from "@/lib/applications/event";
+import { applicationService, getApplicationPeriodStatus } from "@/lib/applications/service";
 import { container, sectionPadding } from "../ui";
-import { SESSION_CARDS, SESSION_TIME, seatStatus, type SeatStatus } from "./schedule-data";
+import { LiveSessionCardList, SessionCardList } from "./SessionCards";
 
 // 5구역 일정과 대상(design-landing.md 3장 5구역).
 // 회차 카드의 자리 수는 요청마다 서버가 다시 센다. Suspense 안에서 connection()을 기다린 뒤 읽어야
-// 빌드 때 값으로 굳지 않는다(D27, D31).
+// 빌드 때 값으로 굳지 않는다(D27, D31). 그래도 운영에서 값이 멈춘 일이 있어(D67), 브라우저가
+// GET /api/sessions로 한 번 더 읽는다(SessionCards.tsx).
 export function ScheduleSection() {
   return (
     <section className="bg-surface-band">
@@ -30,46 +31,11 @@ export function ScheduleSection() {
 
 async function LiveSessionCards() {
   await connection();
-  const remaining = applicationService.countRemainingSeats();
-  return <SessionCardList remaining={remaining} />;
-}
-
-// remaining이 없으면 자리 수를 읽는 동안 보여 주는 자리다. 날짜와 시간만 그리고 막대와 자리 줄은 비워 둔다.
-function SessionCardList({ remaining }: { remaining?: Record<SessionId, number> }) {
-  return (
-    <ul className="flex flex-wrap gap-5">
-      {SESSION_CARDS.map((card) => (
-        <li key={card.id} className="min-w-0 flex-[1_1_280px] rounded-l bg-surface-card p-6 shadow-card">
-          <p className="mb-2 text-display-s">
-            {card.date}
-            <span className="text-title-m font-normal text-ink-muted"> {card.weekday}</span>
-          </p>
-          <p className="mb-5 text-body-s text-ink-muted">{SESSION_TIME}</p>
-          <Seats status={remaining ? seatStatus(remaining[card.id]) : undefined} />
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function Seats({ status }: { status?: SeatStatus }) {
-  return (
-    <>
-      {/* 보조 지표 막대는 12px 고정(8장). 숫자가 글로 적혀 있어 막대는 화면 읽기에서 건너뛴다.
-          0명이면 채움을 그리지 않고, 채움이 짧아 동그라미처럼 보여도 실제 비율대로 둔다(8장). */}
-      <div aria-hidden="true" className="mb-3 h-3 rounded-pill bg-surface-soft">
-        {status && status.percent > 0 && (
-          <div
-            className={`h-3 rounded-pill ${status.full ? "bg-unread-ink" : "bg-brand"}`}
-            style={{ width: `${status.percent}%` }}
-          />
-        )}
-      </div>
-      <p className={`min-h-[1.7em] text-caption font-bold ${status?.full ? "text-unread-ink" : "text-brand-ink"}`}>
-        {status?.text}
-      </p>
-    </>
-  );
+  const initial = {
+    period: getApplicationPeriodStatus(new Date()),
+    remaining: applicationService.countRemainingSeats(),
+  };
+  return <LiveSessionCardList initial={initial} />;
 }
 
 function Fact({ term, detail }: { term: string; detail: string }) {

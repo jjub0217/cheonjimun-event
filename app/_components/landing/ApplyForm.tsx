@@ -56,7 +56,20 @@ function check(values: Values): Record<string, string> {
   return parsed.ok ? {} : parsed.fields;
 }
 
-export function ApplyForm({ remaining, intro }: { remaining: Record<SessionId, number>; intro?: ReactNode }) {
+export function ApplyForm({
+  remaining,
+  intro,
+  onApplied,
+  onSessionFull,
+}: {
+  remaining: Record<SessionId, number>;
+  intro?: ReactNode;
+  // 201을 받으면 신청 결과로 한 번 부른다. 6구역(LiveApplySlot)이 완료 화면을 그린다.
+  // 기다리는 사이 폼이 안내로 바뀌어 이 컴포넌트가 사라졌어도 번호를 잃지 않게 하려는 것이다(D38).
+  onApplied?: (applied: Applied) => void;
+  // SESSION_FULL을 받으면 그 회차로 부른다. 5구역 카드까지 마감으로 바꾸고 API를 다시 부른다(D68).
+  onSessionFull?: (sessionId: SessionId) => void;
+}) {
   const id = useId();
   const [values, setValues] = useState<Values>(EMPTY);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -69,6 +82,13 @@ export function ApplyForm({ remaining, intro }: { remaining: Record<SessionId, n
   const appliedRef = useRef(false);
   const attemptRef = useRef(0);
   const fieldRefs = useRef<Partial<Record<keyof Values, HTMLInputElement | HTMLSelectElement | null>>>({});
+
+  // 고른 회차가 마감이 되면(API 값이나 SESSION_FULL) 고른 값을 비운다(D68, plan.md 3-12).
+  // 고를 수 없는 회차가 칸에 남아 있으면 그대로 보내게 되니, 그리는 도중에 바로 비운다.
+  const options = sessionOptions(remaining);
+  if (values.sessionId && options.some((option) => option.value === values.sessionId && option.full)) {
+    setValues({ ...values, sessionId: "" });
+  }
 
   function setPhase(next: Phase) {
     phaseRef.current = next;
@@ -120,12 +140,19 @@ export function ApplyForm({ remaining, intro }: { remaining: Record<SessionId, n
     // 완료 화면이 그려진 뒤에는 어떤 응답도 그 화면을 덮지 않는다(D49)
     if (appliedRef.current) return;
 
+    // 서버가 그 회차를 거절했다는 사실은 늦게 온 응답이어도 맞다. 문구를 보여 줄지와 상관없이 마감으로 바꾼다(D68).
+    // 회차는 이 요청을 보낼 때 고른 값이다. 그사이 다른 회차를 골랐어도 이 요청의 회차를 마감으로 둔다.
+    if (reply.kind === "response" && readFormError(reply.body).sessionFull) {
+      onSessionFull?.(values.sessionId as SessionId);
+    }
+
     // 201은 늦게 와도 쓴다. 신청은 이미 됐고 번호는 이 화면에서만 볼 수 있다(D38, D49).
     if (reply.kind === "response" && reply.status === 201) {
       const result = readApplied(reply.body);
       if (result) {
         appliedRef.current = true;
         setApplied(result);
+        onApplied?.(result);
         return;
       }
     }
@@ -137,6 +164,7 @@ export function ApplyForm({ remaining, intro }: { remaining: Record<SessionId, n
     if (now === "blocked") return;
     if (attempt !== attemptRef.current && now === "sending") return;
 
+    // SESSION_FULL이어도 문구는 그대로 보여 주고, 버튼은 다시 누를 수 있다(D65, D68)
     showError(reply.kind === "response" && reply.status !== 201 ? readFormError(reply.body) : noResponseError());
   }
 
@@ -202,7 +230,7 @@ export function ApplyForm({ remaining, intro }: { remaining: Record<SessionId, n
           <SelectField
             label="진단 회차"
             name="sessionId"
-            options={sessionOptions(remaining)}
+            options={options}
             value={values.sessionId}
             error={fieldErrors.sessionId}
             onChange={(value) => update("sessionId", value)}
