@@ -13,8 +13,10 @@ import { applicationService, getApplicationPeriodStatus } from "@/lib/applicatio
 //    ƒ(Dynamic)가 되지만, 나중에 기간 판정을 옮기거나 빼도 굳지 않게 connection()을 둔다.
 // 2. Cache-Control: no-store를 붙여 Vercel과 브라우저가 응답을 저장하지 않게 한다.
 export async function GET(): Promise<Response> {
+  // connection()은 try 밖에 둔다. 빌드 때 Next.js가 미리 그리기를 멈추려고 일부러 거절하는데,
+  // try 안에 두면 catch가 그 거절을 오류로 찍고 500을 만든다(12-08 main 빌드 기록에서 확인).
+  await connection();
   try {
-    await connection();
     const period = getApplicationPeriodStatus(new Date());
     const remaining = applicationService.countRemainingSeats();
     return Response.json({ period, remaining }, { headers: { "Cache-Control": "no-store" } });
