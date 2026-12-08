@@ -143,6 +143,14 @@
 }
 
 @layer base {
+  /* 누를 수 있는 버튼에는 손가락 커서를 보인다. Tailwind 4 기본 스타일은 버튼 커서를 화살표로 둔다
+     (Tailwind v4 업그레이드 안내의 규칙). 막힌 상태의 cursor-not-allowed, 보내는 중의 cursor-progress는
+     유틸리티 층이라 이 규칙보다 앞선다. */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
   body {
     background-color: var(--color-surface-page);
     color: var(--color-ink);
