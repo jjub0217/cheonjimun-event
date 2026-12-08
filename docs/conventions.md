@@ -121,7 +121,7 @@ decisions.md       248,656바이트   8.3배    ← 전체를 못 봄
 design-landing.md   49,536바이트   1.7배    ← 전체를 못 봄
 design-visual.md    57,387바이트   1.9배    ← 전체를 못 봄
 design.md           38,411바이트   1.3배    ← 전체를 못 봄
-plan.md             40,849바이트   1.4배    ← 전체를 못 봄
+plan.md             41,240바이트   1.4배    ← 전체를 못 봄
 sessions.md          9,454바이트           전체를 봄
 conventions.md     이 파일 자신            전체를 봄
 ```
