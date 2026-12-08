@@ -1,0 +1,73 @@
+// @vitest-environment jsdom
+import { act, cleanup, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { ApplyDone, COPIED_MS } from "@/app/_components/landing/ApplyDone";
+
+// 신청 완료 화면(design-landing.md 3장 "신청 완료 화면", plan.md 3-9).
+
+const ID = "app_0b9c1f42-7a3e-4d58-9f61-2c8ab5e4d017";
+const COPY = "번호 복사하기";
+const COPIED = "복사했어요";
+const FAILED = "복사하지 못했어요. 번호를 길게 누르거나 끌어서 직접 복사해 주세요.";
+
+function setClipboard(writeText: ((text: string) => Promise<void>) | undefined) {
+  Object.defineProperty(navigator, "clipboard", {
+    value: writeText ? { writeText } : undefined,
+    configurable: true,
+  });
+}
+
+async function click(element: HTMLElement) {
+  await act(async () => {
+    element.click();
+  });
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  render(<ApplyDone applied={{ applicationId: ID, sessionId: "2027-01-23" }} />);
+});
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+describe("신청 완료 화면", () => {
+  test("신청 번호와 번호 안내, 취소 안내와 /cancel 링크를 보여 준다", () => {
+    expect(screen.getByText(ID)).toBeTruthy();
+    expect(screen.getByText("1월 23일 (토) 오전 10시 회차로 신청했어요.")).toBeTruthy();
+    expect(screen.getByText(/이 번호가 있어야 신청을 취소할 수 있어요/)).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "취소하려면" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "신청 취소 화면 열기" }).getAttribute("href")).toBe("/cancel");
+  });
+
+  test("번호 복사하기를 누르면 번호를 복사하고 잠깐 복사했어요로 바꿨다가 되돌린다", async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    setClipboard(writeText);
+    await click(screen.getByRole("button", { name: COPY }));
+
+    expect(writeText).toHaveBeenCalledWith(ID);
+    expect(screen.getByRole("button", { name: COPIED })).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toBe(COPIED);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(COPIED_MS);
+    });
+    expect(screen.getByRole("button", { name: COPY })).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toBe("");
+  });
+
+  test("브라우저가 복사를 막으면 직접 복사하라는 안내를 보여 준다", async () => {
+    setClipboard(() => Promise.reject(new Error("NotAllowedError")));
+    await click(screen.getByRole("button", { name: COPY }));
+    expect(screen.getByRole("alert").textContent).toBe(FAILED);
+    expect(screen.getByRole("button", { name: COPY })).toBeTruthy();
+  });
+
+  test("복사 기능이 없는 브라우저(보안 연결이 아님 등)도 같은 안내를 보여 준다", async () => {
+    setClipboard(undefined);
+    await click(screen.getByRole("button", { name: COPY }));
+    expect(screen.getByRole("alert").textContent).toBe(FAILED);
+  });
+});

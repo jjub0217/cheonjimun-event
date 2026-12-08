@@ -8,7 +8,6 @@ import { applySlot } from "./apply-data";
 import { Mascot } from "./Mascot";
 
 // 6구역 신청 폼 자리(design-landing.md 3장 6구역). 머리글과 첫 화면 버튼이 id="apply"로 내려온다.
-// 설명(신청 번호 안내)은 신청 취소 화면과 함께 3-9에서 넣는다.
 export function ApplySection() {
   return (
     <section id="apply" className={`mx-auto w-full max-w-[620px] px-6 ${sectionPadding}`}>
@@ -55,7 +54,11 @@ function Intro() {
           <span className="font-normal">신청은 1분이면 끝나요.</span>
         </p>
       </div>
-      <Title className="mb-9" />
+      <Title className="mb-3" />
+      {/* 번호를 잃으면 막힌다는 경고는 여기서 하지 않는다. 신청 전부터 겁을 주지 않으려는 것이다(design-landing.md 3장). */}
+      <p className="mb-9 text-body-m text-ink-muted">
+        신청이 끝나면 화면에 신청 번호가 나와요. 회차를 바꾸거나 취소할 때 필요하니 적어 두세요.
+      </p>
     </>
   );
 }

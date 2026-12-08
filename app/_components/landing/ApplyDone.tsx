@@ -1,19 +1,44 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import type { Applied } from "./apply-data";
 import { sessionWithTime } from "./schedule-data";
 
+// "복사했어요"를 보여 주는 시간. 다 지나면 "번호 복사하기"로 돌아온다.
+export const COPIED_MS = 2000;
+const COPY_FAILED_MESSAGE = "복사하지 못했어요. 번호를 길게 누르거나 끌어서 직접 복사해 주세요.";
+
+type CopyState = "idle" | "copied" | "failed";
+
 // 신청 완료 화면(design-landing.md 3장 "신청 완료 화면"). 6구역 폼 자리에 나온다.
-// 3-6에서는 틀만 만든다. 번호 복사 버튼, 신청 번호 안내, 취소 안내와 /cancel 링크는 3-9에서 더한다.
+// 번호를 브라우저에 저장하지 않는다(D48). 그래서 이 화면을 닫으면 번호를 다시 볼 수 없고, 안내 문장이 그 한계를 알린다(D38).
 export function ApplyDone({ applied }: { applied: Applied }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const [copy, setCopy] = useState<CopyState>("idle");
+  const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const session = sessionWithTime(applied.sessionId);
 
   // 폼이 사라지고 이 화면으로 바뀐 것을 화면 읽기 프로그램과 글쇠 사용자에게 알리려고 제목으로 초점을 옮긴다
   useEffect(() => {
     headingRef.current?.focus();
+    return () => clearTimeout(timerRef.current);
   }, []);
+
+  async function copyNumber() {
+    clearTimeout(timerRef.current);
+    try {
+      // 보안 연결이 아니면 navigator.clipboard가 없다. 그때도 실패 안내를 보여 준다.
+      if (!navigator.clipboard) throw new Error("clipboard unavailable");
+      await navigator.clipboard.writeText(applied.applicationId);
+      setCopy("copied");
+      timerRef.current = setTimeout(() => setCopy("idle"), COPIED_MS);
+    } catch {
+      setCopy("failed");
+    }
+  }
+
+  const copied = copy === "copied";
 
   return (
     <div>
@@ -25,10 +50,51 @@ export function ApplyDone({ applied }: { applied: Applied }) {
       </h2>
       <p className="mb-8 text-body-m text-ink-muted">{session} 회차로 신청했어요.</p>
 
-      <div className="mb-8 rounded-l bg-surface-band px-6 py-7">
+      <div className="mb-6 rounded-l bg-surface-band px-6 py-7">
         <p className="mb-2 text-label">신청 번호</p>
-        {/* 버튼 없이도 직접 골라 복사할 수 있게 글자로 둔다 */}
-        <p className="text-[clamp(18px,2vw,22px)] leading-normal font-black break-all select-all">{applied.applicationId}</p>
+        <div className="mb-3 flex flex-wrap items-center gap-3">
+          {/* 버튼 없이도 직접 골라 복사할 수 있게 글자로 둔다 */}
+          <p className="min-w-0 flex-[1_1_320px] text-[clamp(18px,2vw,22px)] leading-normal font-black break-all select-all">
+            {applied.applicationId}
+          </p>
+          {/* 글자만 잠깐 바뀌고 버튼은 그대로 둔다. 버튼이 사라지면 글쇠 사용자의 초점도 사라진다. */}
+          <button
+            type="button"
+            onClick={copyNumber}
+            className={`inline-flex min-h-11 flex-none items-center gap-1.5 rounded-pill border px-4.5 text-label transition-colors duration-(--motion-fast) ease-(--motion-ease) ${
+              copied
+                ? "border-read-ink bg-read-surface text-read-ink"
+                : "border-line-field-strong bg-surface-page text-ink active:scale-[0.98]"
+            }`}
+          >
+            {copied ? <CheckIcon /> : <CopyIcon />}
+            {copied ? "복사했어요" : "번호 복사하기"}
+          </button>
+        </div>
+        {/* 바뀐 글자를 화면 읽기 프로그램에 알리는 자리. 버튼 이름이 바뀐 것만으로는 읽어 주지 않는 프로그램이 있다. */}
+        <p role="status" className="sr-only">
+          {copied ? "복사했어요" : ""}
+        </p>
+        {copy === "failed" && (
+          <p role="alert" className="mb-3 rounded-m bg-unread-surface px-4 py-3.5 text-caption text-ink">
+            {COPY_FAILED_MESSAGE}
+          </p>
+        )}
+        <p className="text-caption text-ink-muted">
+          이 번호가 있어야 신청을 취소할 수 있어요. 안내 메일을 보내지 않아서 이 화면을 닫거나 새로 고치면 번호를 다시 볼 수
+          없어요. 지금 적어 두세요.
+        </p>
+      </div>
+
+      <div className="mb-8 rounded-l border border-line p-6">
+        <h3 className="mb-3 text-label">취소하려면</h3>
+        <p className="mb-4 text-body-s text-ink-muted">
+          신청 기간(2027년 1월 6일)까지 신청 취소 화면에서 취소할 수 있어요. 위 신청 번호와 신청할 때 적은 이메일이 필요해요.
+          회차를 바꾸려면 취소하고 다시 신청해 주세요. 그 사이에 자리가 찰 수 있어요.
+        </p>
+        <Link href="/cancel" className="inline-flex min-h-11 items-center rounded-s text-label underline underline-offset-4">
+          신청 취소 화면 열기
+        </Link>
       </div>
 
       <h3 className="mb-4 text-title-l">회차 날짜까지 할 일</h3>
@@ -40,5 +106,29 @@ export function ApplyDone({ applied }: { applied: Applied }) {
         <li>{session}에 앱에서 80분 진단을 진행해요.</li>
       </ol>
     </div>
+  );
+}
+
+function CopyIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">
+      <rect x="5.2" y="5.2" width="8.3" height="8.3" rx="2" fill="none" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M10.8 2.5H3.4a.9.9 0 0 0-.9.9v7.4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">
+      <path
+        d="M3 8.5l3.2 3.2L13 5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }
