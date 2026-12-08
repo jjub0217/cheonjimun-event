@@ -25,17 +25,17 @@ export function ProcessSection() {
     <section aria-labelledby="process-heading" className={`${container} ${sectionPadding}`}>
       <h2 id="process-heading" className="mb-3 text-display-m">신청부터 리포트까지 네 걸음</h2>
       <p className="mb-10 text-body-l text-ink-muted">신청은 이 페이지에서 하고, 진단과 리포트 확인은 천지문 앱에서 해요.</p>
-      {/* 640px 미만: 한 칸씩 세로로, 번호 옆 점선은 가로(처음 모양 그대로).
-          640~1023px: 한 줄에 한 단계씩 세로로 쌓고, 번호는 왼쪽, 제목과 설명은 오른쪽에 둔다.
+      {/* 1024px 미만(모바일 포함): 한 줄에 한 단계씩 세로로 쌓고, 번호는 왼쪽, 제목과 설명은 오른쪽에 둔다.
           점선은 번호 아래로 내려가 다음 단계의 번호까지 잇는 세로선이다(2-6 캡처 뒤 사용자 요청).
+          처음에는 640px 미만을 번호 옆 가로 점선으로 두었다가, 모바일도 같은 모양으로 바꿨다(12-09 사용자 요청, 이슈 #210).
           1024px 이상: 4칸 한 줄. */}
-      <ol className="grid grid-cols-1 gap-6 sm:gap-0 lg:grid-cols-4 lg:gap-6">
+      <ol className="grid grid-cols-1 lg:grid-cols-4 lg:gap-6">
         {STEPS.map((step, index) => {
           const isLast = index === STEPS.length - 1;
           return (
-            <li key={step.title} className={`min-w-0 sm:max-lg:flex sm:max-lg:gap-5 ${isLast ? "" : "sm:max-lg:pb-2"}`}>
-              {/* 세로로 쌓을 때(640~1023px)는 이 칸이 li 높이만큼 늘어나, 점선이 칸 사이 여백까지 이어진다 */}
-              <div className="mb-4 flex items-center gap-3 sm:max-lg:mb-0 sm:max-lg:flex-none sm:max-lg:flex-col sm:max-lg:gap-2">
+            <li key={step.title} className={`min-w-0 max-lg:flex max-lg:gap-5 ${isLast ? "" : "max-lg:pb-2"}`}>
+              {/* 세로로 쌓을 때(1024px 미만)는 이 칸이 li 높이만큼 늘어나, 점선이 칸 사이 여백까지 이어진다 */}
+              <div className="mb-4 flex items-center gap-3 max-lg:mb-0 max-lg:flex-none max-lg:flex-col max-lg:gap-2">
                 {isLast ? (
                   // 마지막 단계는 숫자 대신 체크 표시. 순서는 ol이 읽어 주므로 그림은 건너뛴다.
                   <span className="inline-flex size-[46px] flex-none items-center justify-center rounded-pill bg-reward">
@@ -60,13 +60,13 @@ export function ProcessSection() {
                     {/* 단계 사이를 잇는 점선(design-visual.md 2장 brand-weak). mascot-line은 마스코트 전용이라 쓰지 않는다. */}
                     <span
                       aria-hidden="true"
-                      className="h-0 flex-1 border-t-[3px] border-dotted border-brand-weak sm:max-lg:h-auto sm:max-lg:min-h-6 sm:max-lg:w-0 sm:max-lg:border-t-0 sm:max-lg:border-l-[3px]"
+                      className="h-0 flex-1 border-t-[3px] border-dotted border-brand-weak max-lg:h-auto max-lg:min-h-6 max-lg:w-0 max-lg:border-t-0 max-lg:border-l-[3px]"
                     />
                   </>
                 )}
               </div>
               {/* 세로로 쌓을 때는 번호 가운데와 제목 첫 줄이 맞도록 위 여백을 준다. 마지막 단계는 아래 여백을 두지 않는다. */}
-              <div className={`min-w-0 sm:max-lg:pt-2.5 ${isLast ? "" : "sm:max-lg:pb-6"}`}>
+              <div className={`min-w-0 max-lg:pt-2.5 ${isLast ? "" : "max-lg:pb-6"}`}>
                 <h3 className="mb-2 text-title-l">{step.title}</h3>
                 <p className="text-body-s text-ink-muted">{step.body}</p>
               </div>
