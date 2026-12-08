@@ -4,7 +4,8 @@ import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } fr
 import type { SessionId } from "@/lib/applications/event";
 import { parseApplicationInput } from "@/lib/applications/schema";
 import { AlertIcon } from "../AlertIcon";
-import { buttonClass, CheckField, SelectField, TextField } from "../form-fields";
+import { CheckField } from "../check-field";
+import { buttonClass, SelectField, TextField } from "../form-fields";
 import { postJson } from "../request";
 import { ApplyDone } from "./ApplyDone";
 import {
@@ -290,6 +291,7 @@ export function ApplyForm({
             <CheckField
               name="agreedToPrivacy"
               label="(필수) 개인정보 수집·이용에 동의합니다"
+              detailsLabel="개인정보 수집·이용 동의 내용 보기"
               description={
                 <>
                   {/* 뜻 단위로 줄을 나눈다. <br />로 나눠 한 문단 그대로 이어 읽힌다(12-08 사용자 요청). */}

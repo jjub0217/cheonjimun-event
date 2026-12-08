@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from "react";
+import { useId } from "react";
 import { AlertIcon } from "./AlertIcon";
 
 // 신청 폼과 신청 취소 화면이 함께 쓰는 칸과 버튼(design-visual.md 9장, 10장).
@@ -154,59 +154,8 @@ export function SelectField({ label, name, options, help, value, error, onChange
   );
 }
 
-export type CheckFieldProps = {
-  name: string;
-  label: string;
-  // 설명이 없는 칸도 있다(만 14세 확인, D75). 없으면 설명 자리를 그리지 않는다.
-  description?: ReactNode;
-  checked: boolean;
-  error?: string;
-  onChange: (checked: boolean) => void;
-  inputRef: (element: HTMLInputElement | null) => void;
-};
-
-export function CheckField({ name, label, description, checked, error, onChange, inputRef }: CheckFieldProps) {
-  const id = useId();
-  const descriptionId = `${id}-description`;
-  const errorId = `${id}-error`;
-  return (
-    <div>
-      <div className="flex gap-3">
-        {/* 네모는 20px이지만 누르는 자리는 44px로 넓힌다(10장). 네모 둘레에 겹친 빈 자리를 누르면 네모를 누른 것과 같다.
-            빈 자리를 label로 두지 않는다. 칸 하나에 label이 둘이면 첫 label만 읽는 화면 읽기 프로그램이 있어서,
-            앞에 오는 빈 label 때문에 칸 이름이 비어 읽힌다(4-2 axe 점검에서 찾음). 글쇠로는 네모 자체로 간다. */}
-        <span className="relative mt-0.5 flex size-5 flex-none">
-          {/* 오류일 때 네모를 unread-ink 2px로 두르고 2px 띄운다. 글쇠 초점 테두리가 있을 때는 그쪽을 보여 준다. */}
-          <input
-            ref={inputRef}
-            id={id}
-            name={name}
-            type="checkbox"
-            checked={checked}
-            onChange={(event) => onChange(event.target.checked)}
-            aria-invalid={error ? true : undefined}
-            aria-describedby={[description ? descriptionId : null, error ? errorId : null].filter(Boolean).join(" ") || undefined}
-            className={`m-0 size-5 accent-brand ${
-              error ? "not-focus-visible:outline-2 not-focus-visible:outline-offset-2 not-focus-visible:outline-unread-ink" : ""
-            }`}
-          />
-          <span aria-hidden="true" className="absolute -inset-3" onClick={() => document.getElementById(id)?.click()} />
-        </span>
-        <div className="text-body-s">
-          <label htmlFor={id} className="font-bold">
-            {label}
-          </label>
-          {description && (
-            <p id={descriptionId} className="text-ink-muted">
-              {description}
-            </p>
-          )}
-        </div>
-      </div>
-      {error && <FieldError id={errorId} message={error} />}
-    </div>
-  );
-}
+// 체크 칸(CheckField)은 설명을 접었다 펼치는 상태가 있어서 화면 쪽 파일 check-field.tsx에 둔다.
+// 이 파일은 서버에서 그리는 취소 페이지도 불러서 상태(useState)를 쓸 수 없다.
 
 export function FieldError({ id, message }: { id: string; message: string }) {
   return (
