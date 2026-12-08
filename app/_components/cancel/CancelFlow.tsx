@@ -256,6 +256,7 @@ export function CancelFlow() {
       <form noValidate onSubmit={next} className="flex flex-col gap-6">
         <TextField
           label="신청 번호"
+          required
           name="applicationId"
           autoComplete="off"
           placeholder="app_로 시작하는 번호"
@@ -269,6 +270,7 @@ export function CancelFlow() {
         />
         <TextField
           label="이메일"
+          required
           name="email"
           type="email"
           autoComplete="email"

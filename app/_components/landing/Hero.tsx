@@ -12,7 +12,7 @@ const SUMMARY = [
 
 export function Hero() {
   return (
-    <section className="relative overflow-hidden bg-surface-band">
+    <section aria-labelledby="hero-heading" className="relative overflow-hidden bg-surface-band">
       {/* 구역 아래 물결 장식(decor-hill). 뜻이 없는 장식이다. */}
       <svg
         viewBox="0 0 1440 120"
@@ -38,7 +38,7 @@ export function Hero() {
             </svg>
             1월 겨울방학 비문학 실전 진단
           </p>
-          <h1 className="mb-5 text-display-l">
+          <h1 id="hero-heading" className="mb-5 text-display-l">
             새 학년이 되기 전,
             <br />
             80분 실전으로

@@ -8,7 +8,9 @@ import { Mascot } from "./Mascot";
 // 6구역 신청 폼 자리(design-landing.md 3장 6구역). 머리글과 첫 화면 버튼이 id="apply"로 내려온다.
 export function ApplySection() {
   return (
-    <section id="apply" className={`mx-auto w-full max-w-[620px] px-6 ${sectionPadding}`}>
+    // 구역 이름은 이 구역의 용도라 늘 "무료 실전 진단 신청"으로 둔다. 신청을 마쳐도 바꾸지 않는다.
+    // 완료 사실은 초점이 가는 완료 제목 "신청이 끝났어요"가 알린다(이슈 #178, PR #179 AI 리뷰).
+    <section id="apply" aria-label="무료 실전 진단 신청" className={`mx-auto w-full max-w-[620px] px-6 ${sectionPadding}`}>
       {/* 신청 기간과 남은 자리는 요청마다 다시 읽는다. Suspense 안에서 connection()을 기다려야
           빌드 때 값으로 굳지 않는다(D27, D31). 읽는 동안은 말풍선과 제목만 보여 준다. */}
       <Suspense fallback={<Intro />}>

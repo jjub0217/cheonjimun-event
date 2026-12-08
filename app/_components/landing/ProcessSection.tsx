@@ -22,8 +22,8 @@ const STEPS = [
 
 export function ProcessSection() {
   return (
-    <section className={`${container} ${sectionPadding}`}>
-      <h2 className="mb-3 text-display-m">신청부터 리포트까지 네 걸음</h2>
+    <section aria-labelledby="process-heading" className={`${container} ${sectionPadding}`}>
+      <h2 id="process-heading" className="mb-3 text-display-m">신청부터 리포트까지 네 걸음</h2>
       <p className="mb-10 text-body-l text-ink-muted">신청은 이 페이지에서 하고, 진단과 리포트 확인은 천지문 앱에서 해요.</p>
       {/* 640px 미만: 한 칸씩 세로로, 번호 옆 점선은 가로(처음 모양 그대로).
           640~1023px: 한 줄에 한 단계씩 세로로 쌓고, 번호는 왼쪽, 제목과 설명은 오른쪽에 둔다.

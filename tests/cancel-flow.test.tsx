@@ -48,6 +48,15 @@ afterEach(() => {
 });
 
 describe("입력", () => {
+  test("신청 번호와 이메일 칸은 aria-required로 알리고, HTML required는 쓰지 않는다(이슈 #178)", () => {
+    setup();
+    for (const label of ["신청 번호", "이메일"]) {
+      const field = screen.getByLabelText(label);
+      expect(field.getAttribute("aria-required")).toBe("true");
+      expect(field.hasAttribute("required")).toBe(false);
+    }
+  });
+
   test("빈 채로 다음을 누르면 확인 화면으로 가지 않고 칸마다 문구를 보여 준다", async () => {
     const user = setup();
     await user.click(screen.getByRole("button", { name: "다음" }));

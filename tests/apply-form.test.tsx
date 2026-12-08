@@ -115,6 +115,18 @@ describe("칸", () => {
     expect(age.getAttribute("aria-describedby")).toBeNull();
   });
 
+  test("채워야 하는 칸 여섯은 aria-required로 알리고, 선택 칸은 알리지 않는다(이슈 #178)", () => {
+    setup();
+    for (const label of ["이름", "이메일", "학년", "진단 회차"]) {
+      const field = screen.getByLabelText(label);
+      expect(field.getAttribute("aria-required")).toBe("true");
+      // 브라우저 말풍선을 띄우지 않으려고 HTML required는 쓰지 않는다
+      expect(field.hasAttribute("required")).toBe(false);
+    }
+    const required = screen.getAllByRole("checkbox").filter((box) => box.getAttribute("aria-required") === "true");
+    expect(required.map((box) => (box as HTMLInputElement).name)).toEqual(["isAge14OrOver", "agreedToPrivacy"]);
+  });
+
   test("선택 동의는 마케팅 목적 개인정보 동의와 광고성 정보 수신 동의 두 칸이고, 처음엔 둘 다 꺼져 있으며 서로 묶이지 않는다(D80)", async () => {
     const user = setup();
     const names = screen.getAllByRole("checkbox").map((box) => (box as HTMLInputElement).name);

@@ -60,13 +60,27 @@ export type TextFieldProps = {
   autoComplete?: string;
   placeholder?: string;
   help?: string;
+  // 반드시 채울 칸이면 aria-required로 알린다. HTML required는 쓰지 않는다. 폼이 noValidate라 브라우저 말풍선 대신 우리 오류 문구를 쓴다(이슈 #178).
+  required?: boolean;
   value: string;
   error?: string;
   onChange: (value: string) => void;
   inputRef: (element: HTMLInputElement | null) => void;
 };
 
-export function TextField({ label, name, type = "text", autoComplete, placeholder, help, value, error, onChange, inputRef }: TextFieldProps) {
+export function TextField({
+  label,
+  name,
+  type = "text",
+  autoComplete,
+  placeholder,
+  help,
+  required,
+  value,
+  error,
+  onChange,
+  inputRef,
+}: TextFieldProps) {
   const id = useId();
   const noteId = `${id}-note`;
   return (
@@ -83,6 +97,7 @@ export function TextField({ label, name, type = "text", autoComplete, placeholde
         placeholder={placeholder}
         value={value}
         onChange={(event) => onChange(event.target.value)}
+        aria-required={required ? true : undefined}
         aria-invalid={error ? true : undefined}
         aria-describedby={error || help ? noteId : undefined}
         className={`${fieldBase} ${borderFor(error)}`}
@@ -106,13 +121,15 @@ export type SelectFieldProps = {
   name: string;
   options: { value: string; label: string; full: boolean }[];
   help?: string;
+  // 반드시 채울 칸이면 aria-required로 알린다. HTML required는 쓰지 않는다. 폼이 noValidate라 브라우저 말풍선 대신 우리 오류 문구를 쓴다(이슈 #178).
+  required?: boolean;
   value: string;
   error?: string;
   onChange: (value: string) => void;
   selectRef: (element: HTMLSelectElement | null) => void;
 };
 
-export function SelectField({ label, name, options, help, value, error, onChange, selectRef }: SelectFieldProps) {
+export function SelectField({ label, name, options, help, required, value, error, onChange, selectRef }: SelectFieldProps) {
   const id = useId();
   const noteId = `${id}-note`;
   return (
@@ -126,6 +143,7 @@ export function SelectField({ label, name, options, help, value, error, onChange
         name={name}
         value={value}
         onChange={(event) => onChange(event.target.value)}
+        aria-required={required ? true : undefined}
         aria-invalid={error ? true : undefined}
         aria-describedby={error || help ? noteId : undefined}
         className={`${fieldBase} ${borderFor(error)} select-arrow pr-11`}

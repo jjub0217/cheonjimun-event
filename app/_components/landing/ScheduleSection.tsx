@@ -11,9 +11,9 @@ import { LiveSessionCardList, SessionCardList } from "./SessionCards";
 // GET /api/sessions로 한 번 더 읽는다(SessionCards.tsx).
 export function ScheduleSection() {
   return (
-    <section className="bg-surface-band">
+    <section aria-labelledby="schedule-heading" className="bg-surface-band">
       <div className={`${container} ${sectionPadding}`}>
-        <h2 className="mb-4 text-display-m">1월, 토요일 세 번</h2>
+        <h2 id="schedule-heading" className="mb-4 text-display-m">1월, 토요일 세 번</h2>
         {/* 자리 수가 실제 값이라 "남은 자리는 예시로 적은 숫자예요."는 뺀다(5구역 아래 설명) */}
         <p className="mb-10 text-body-l text-ink-muted">회차마다 {SESSION_CAPACITY}명까지 신청할 수 있어요.</p>
         <Suspense fallback={<SessionCardList />}>
