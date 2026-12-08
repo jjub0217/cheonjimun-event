@@ -101,14 +101,15 @@ describe("칸", () => {
     const description = document.getElementById(privacy.getAttribute("aria-describedby")!.split(" ")[0])!;
     expect(description.textContent).toContain("동의를 거부할 수 있어요. 다만 동의하지 않으면 신청할 수 없어요.");
   });
-  test("체크 칸 둘레의 넓힌 자리를 눌러도 체크가 바뀌고, 읽히는 이름은 보이는 글과 같다(4-1)", async () => {
+  test("체크 칸 둘레의 넓힌 자리를 눌러도 체크가 바뀌고, 칸마다 label은 보이는 글 하나뿐이다(4-1, 4-2)", async () => {
     const user = setup();
     for (const checkbox of screen.getAllByRole("checkbox") as HTMLInputElement[]) {
-      const hitArea = checkbox.parentElement!.querySelector("label[aria-hidden='true']") as HTMLLabelElement;
-      expect(hitArea.htmlFor).toBe(checkbox.id);
-      expect(hitArea.textContent).toBe("");
-      const visible = document.querySelector(`label[for="${checkbox.id}"]:not([aria-hidden])`)!;
+      // label이 둘이면 첫 label만 읽는 화면 읽기 프로그램이 있다(axe form-field-multiple-labels)
+      expect(checkbox.labels?.length).toBe(1);
+      const visible = checkbox.labels![0];
+      expect(visible.textContent).toBeTruthy();
       expect(screen.getByRole("checkbox", { name: visible.textContent! })).toBe(checkbox);
+      const hitArea = checkbox.parentElement!.querySelector("span[aria-hidden='true']") as HTMLElement;
       const before = checkbox.checked;
       await user.click(hitArea);
       expect(checkbox.checked).toBe(!before);

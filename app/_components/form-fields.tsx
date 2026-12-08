@@ -161,8 +161,9 @@ export function CheckField({ name, label, description, checked, error, onChange,
   return (
     <div>
       <div className="flex gap-3">
-        {/* 네모는 20px이지만 누르는 자리는 44px로 넓힌다(10장). 빈 label을 네모 둘레에 겹쳐 두어
-            그 자리를 눌러도 체크가 바뀐다. 보이는 모양과 읽히는 이름은 그대로다. */}
+        {/* 네모는 20px이지만 누르는 자리는 44px로 넓힌다(10장). 네모 둘레에 겹친 빈 자리를 누르면 네모를 누른 것과 같다.
+            빈 자리를 label로 두지 않는다. 칸 하나에 label이 둘이면 첫 label만 읽는 화면 읽기 프로그램이 있어서,
+            앞에 오는 빈 label 때문에 칸 이름이 비어 읽힌다(4-2 axe 점검에서 찾음). 글쇠로는 네모 자체로 간다. */}
         <span className="relative mt-0.5 flex size-5 flex-none">
           {/* 오류일 때 네모를 unread-ink 2px로 두르고 2px 띄운다. 글쇠 초점 테두리가 있을 때는 그쪽을 보여 준다. */}
           <input
@@ -178,7 +179,7 @@ export function CheckField({ name, label, description, checked, error, onChange,
               error ? "not-focus-visible:outline-2 not-focus-visible:outline-offset-2 not-focus-visible:outline-unread-ink" : ""
             }`}
           />
-          <label htmlFor={id} aria-hidden="true" className="absolute -inset-3" />
+          <span aria-hidden="true" className="absolute -inset-3" onClick={() => document.getElementById(id)?.click()} />
         </span>
         <div className="text-body-s">
           <label htmlFor={id} className="font-bold">
