@@ -236,7 +236,7 @@ JSON 읽기 → 칸 규칙 → 신청 기간 → 번호와 이메일로 찾기 �
 
 - 응답 머리글에 `Cache-Control: no-store`가 붙어, 브라우저와 Vercel이 응답을 저장하지 않습니다(D67).
 - 정원(30)은 응답에 없습니다. 화면은 `lib/applications/event.ts`의 `SESSION_CAPACITY`를 씁니다.
-- 실패는 500 `INTERNAL_ERROR` 하나입니다.
+- 실패는 500 `INTERNAL_ERROR` 하나입니다. 화면은 조회가 실패하면 오류를 띄우지 않고 서버가 처음 그린 값을 그대로 둡니다(FR-04).
 
 ## 6. 호출 흐름
 
