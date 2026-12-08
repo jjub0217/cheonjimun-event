@@ -253,7 +253,9 @@ export function CancelFlow() {
         신청 취소
       </h1>
       <p className="mb-9 text-body-m text-ink-muted">
-        신청 완료 화면에 나온 신청 번호와 신청할 때 적은 이메일 주소를 입력해 주세요. 두 정보가 모두 일치해야 취소할 수 있어요.
+        {/* 문장마다 줄을 바꾼다. 한 줄에 이어 두면 1280px에서 "두 정보가 / 모두 일치해야"로 꺾였다(12-08 사용자 요청). */}
+        신청 완료 화면에 나온 신청 번호와 신청할 때 적은 이메일 주소를 입력해 주세요.
+        <br />두 정보가 모두 일치해야 취소할 수 있어요.
       </p>
 
       <form noValidate onSubmit={next} className="flex flex-col gap-6">

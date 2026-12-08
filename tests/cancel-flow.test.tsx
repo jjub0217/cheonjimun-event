@@ -53,6 +53,16 @@ afterEach(() => {
 });
 
 describe("입력", () => {
+  test("첫 안내는 문장마다 줄을 바꾼다(12-08 사용자 요청)", () => {
+    setup();
+    const intro = screen.getByText("두 정보가 모두 일치해야 취소할 수 있어요.", { exact: false });
+    const lines = intro.innerHTML.split("<br>").map((line) => line.replace(/<!--.*?-->/g, "").trim());
+    expect(lines).toEqual([
+      "신청 완료 화면에 나온 신청 번호와 신청할 때 적은 이메일 주소를 입력해 주세요.",
+      "두 정보가 모두 일치해야 취소할 수 있어요.",
+    ]);
+  });
+
   test("번호 분실 안내와 회차 변경 안내는 신청 완료 화면, 자주 묻는 질문과 같은 낱말을 쓴다(12-08 사용자 결정)", () => {
     setup();
     expect(sentence("신청 번호를 이메일로 보내 드리지 않아서 다시 알려 드릴 방법이 없어요.")).toBeTruthy();
