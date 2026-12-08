@@ -75,11 +75,12 @@ function EvidenceCard() {
     <div className={card}>
       <h3 className="mb-2 text-title-l text-focus-ink">문제마다 근거를 읽었는지</h3>
       <p className="mb-6 text-caption text-focus-ink-muted">지문 2 · {QUESTIONS.length}문항</p>
-      <ul className="flex flex-col gap-3">
+      {/* 줄 폭이 320px보다 좁으면 네 줄 모두 결과를 둘째 줄에 둔다. 넘칠 때만 내려가면 줄마다 모양이 달라진다(2-6 캡처). */}
+      <ul className="@container flex flex-col gap-3">
         {QUESTIONS.map((q) => (
           <li
             key={q.label}
-            className={`flex flex-wrap items-center justify-between gap-3 rounded-field px-4 py-3 ${
+            className={`flex flex-col items-start gap-1.5 rounded-field px-4 py-3 @xs:flex-row @xs:items-center @xs:justify-between @xs:gap-3 ${
               q.read ? "bg-read-surface" : "border border-unread-line bg-unread-surface"
             }`}
           >

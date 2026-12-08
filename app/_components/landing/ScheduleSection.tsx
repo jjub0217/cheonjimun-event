@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import { SESSION_CAPACITY } from "@/lib/applications/event";
 import { applicationService, getApplicationPeriodStatus } from "@/lib/applications/service";
 import { container, sectionPadding } from "../ui";
@@ -20,7 +20,16 @@ export function ScheduleSection() {
           <LiveSessionCards />
         </Suspense>
         <dl className="mt-8 flex flex-wrap gap-6 border-t border-line-band pt-8">
-          <Fact term="신청 기간" detail="2026년 12월 1일 ~ 2027년 1월 6일" />
+          {/* 날짜 하나가 중간에서 끊기지 않게 묶는다. 줄이 바뀌면 "~" 뒤에서만 바뀐다(2-6 캡처). */}
+          <Fact
+            term="신청 기간"
+            detail={
+              <>
+                <span className="whitespace-nowrap">2026년 12월 1일 ~</span>{" "}
+                <span className="whitespace-nowrap">2027년 1월 6일</span>
+              </>
+            }
+          />
           <Fact term="대상" detail="고1, 고2, 고3" />
           <Fact term="준비물" detail="천지문 앱을 설치한 기기, 조용한 80분" />
         </dl>
@@ -38,7 +47,7 @@ async function LiveSessionCards() {
   return <LiveSessionCardList initial={initial} />;
 }
 
-function Fact({ term, detail }: { term: string; detail: string }) {
+function Fact({ term, detail }: { term: string; detail: ReactNode }) {
   return (
     <div className="min-w-0 flex-[1_1_220px]">
       <dt className="mb-2 text-caption text-ink-muted">{term}</dt>

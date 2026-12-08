@@ -25,11 +25,12 @@ export function ProcessSection() {
     <section className={`${container} ${sectionPadding}`}>
       <h2 className="mb-3 text-display-m">신청부터 리포트까지 네 걸음</h2>
       <p className="mb-10 text-body-l text-ink-muted">신청은 이 페이지에서, 진단과 리포트 확인은 천지문 앱에서 해요.</p>
-      <ol className="flex flex-wrap gap-6">
+      {/* 640px 미만은 한 칸, 640~1023px은 2칸 2줄, 1024px 이상은 4칸 한 줄. 4단계만 혼자 남지 않게 한다(2-6 캡처). */}
+      <ol className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {STEPS.map((step, index) => {
           const isLast = index === STEPS.length - 1;
           return (
-            <li key={step.title} className="min-w-0 flex-[1_1_220px]">
+            <li key={step.title} className="min-w-0">
               <div className="mb-4 flex items-center gap-3">
                 {isLast ? (
                   // 마지막 단계는 숫자 대신 체크 표시. 순서는 ol이 읽어 주므로 그림은 건너뛴다.
