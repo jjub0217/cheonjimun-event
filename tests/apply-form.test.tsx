@@ -190,6 +190,23 @@ describe("칸별 오류 표시", () => {
     expect(screen.getByLabelText("이메일").getAttribute("aria-invalid")).toBeNull();
   });
 
+  test("학년 칸도 도움말 자리에 오류 문구를 보여 주고, 고르면 도움말이 돌아온다(D74)", async () => {
+    const user = setup();
+    const grade = screen.getByLabelText("학년");
+    const help = "2027년 3월 기준 학년을 골라 주세요.";
+    expect(document.getElementById(grade.getAttribute("aria-describedby")!)?.textContent).toBe(help);
+
+    await user.click(submitButton());
+    expect(grade.getAttribute("aria-invalid")).toBe("true");
+    expect(screen.queryByText(help)).toBeNull();
+    // 오류 문구가 도움말 자리를 쓰므로 칸과 이어진 문구는 오류 문구 하나다
+    expect(document.getElementById(grade.getAttribute("aria-describedby")!)?.textContent).toBe("학년을 골라 주세요.");
+
+    await user.selectOptions(grade, "high1");
+    expect(grade.getAttribute("aria-invalid")).toBeNull();
+    expect(document.getElementById(grade.getAttribute("aria-describedby")!)?.textContent).toBe(help);
+  });
+
   test("서버가 돌려준 칸별 문구와 폼 위쪽 문구를 보여 준다", async () => {
     const user = setup();
     await fillValid(user);

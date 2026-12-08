@@ -253,6 +253,7 @@ export function ApplyForm({
             label="학년"
             name="grade"
             options={GRADE_OPTIONS.map((option) => ({ ...option, full: false }))}
+            help="2027년 3월 기준 학년을 골라 주세요."
             value={values.grade}
             error={fieldErrors.grade}
             onChange={(value) => update("grade", value)}
