@@ -188,6 +188,19 @@ describe("칸별 오류 표시", () => {
     expect(described.join(" ")).toContain("서버가 본 이메일 오류");
   });
 
+  test("기다리는 동안 다른 칸으로 옮겨 갔으면 늦게 온 칸 오류가 그 초점을 빼앗지 않는다(PR #154 AI 리뷰)", async () => {
+    const user = setup();
+    await fillValid(user);
+    await user.click(submitButton());
+    const name = screen.getByLabelText("이름");
+    await user.click(name);
+    await respond(0, failed(400, "VALIDATION_FAILED", "적은 내용을 다시 확인해 주세요.", { email: "서버가 본 이메일 오류" }));
+
+    expect(document.activeElement).toBe(name);
+    // 문구는 그대로 보인다
+    expect(screen.getByText("서버가 본 이메일 오류")).toBeTruthy();
+  });
+
   test("칸 오류가 없는 서버 오류는 초점을 옮기지 않는다", async () => {
     const user = setup();
     await fillValid(user);
