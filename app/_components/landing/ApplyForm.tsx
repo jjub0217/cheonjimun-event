@@ -139,6 +139,12 @@ export function ApplyForm({
     // 완료 화면이 그려진 뒤에는 어떤 응답도 그 화면을 덮지 않는다(D49)
     if (appliedRef.current) return;
 
+    // 서버가 그 회차를 거절했다는 사실은 늦게 온 응답이어도 맞다. 문구를 보여 줄지와 상관없이 마감으로 바꾼다(D68).
+    // 회차는 이 요청을 보낼 때 고른 값이다. 그사이 다른 회차를 골랐어도 이 요청의 회차를 마감으로 둔다.
+    if (reply.kind === "response" && readFormError(reply.body).sessionFull) {
+      onSessionFull?.(values.sessionId as SessionId);
+    }
+
     // 201은 늦게 와도 쓴다. 신청은 이미 됐고 번호는 이 화면에서만 볼 수 있다(D38, D49).
     if (reply.kind === "response" && reply.status === 201) {
       const result = readApplied(reply.body);
@@ -157,10 +163,8 @@ export function ApplyForm({
     if (now === "blocked") return;
     if (attempt !== attemptRef.current && now === "sending") return;
 
-    const error = reply.kind === "response" && reply.status !== 201 ? readFormError(reply.body) : noResponseError();
-    showError(error);
-    // 문구는 그대로 두고, 그 회차를 마감으로 바꾼다. 버튼은 다시 누를 수 있다(D65, D68).
-    if (error.sessionFull) onSessionFull?.(values.sessionId as SessionId);
+    // SESSION_FULL이어도 문구는 그대로 보여 주고, 버튼은 다시 누를 수 있다(D65, D68)
+    showError(reply.kind === "response" && reply.status !== 201 ? readFormError(reply.body) : noResponseError());
   }
 
   if (applied) return <ApplyDone applied={applied} />;

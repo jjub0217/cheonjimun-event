@@ -6,7 +6,8 @@ import { LiveApplySlot } from "@/app/_components/landing/LiveApplySlot";
 import { LiveSessionCardList } from "@/app/_components/landing/SessionCards";
 import { NOTICE_ALL_FULL, NOTICE_CLOSED, NOTICE_NOT_STARTED } from "@/app/_components/landing/apply-data";
 import { readSeats, resetLiveSeats, type Seats } from "@/app/_components/landing/live-seats";
-import { createFakeFetch, failed, json } from "./support/fake-fetch";
+import { RESPONSE_WAIT_MS } from "@/app/_components/request";
+import { createFakeFetch, failed, json, wait } from "./support/fake-fetch";
 
 // 화면이 GET /api/sessions로 남은 자리와 신청 기간을 다시 읽는지(D67, plan.md 3-12)와
 // SESSION_FULL 뒤 그 회차를 "마감"으로 바꾸는지(D68)를 본다.
@@ -264,6 +265,23 @@ describe("SESSION_FULL 뒤 마감 표시(D68)", () => {
       }),
     );
     expect(screen.getByText(NOTICE_ALL_FULL)).toBeTruthy();
+  });
+
+  test("응답을 못 받아 다시 신청한 뒤 앞 요청이 늦게 SESSION_FULL로 와도 그 회차를 마감으로 바꾼다", async () => {
+    const user = renderPage();
+    await fake.respond(0, sessionsBody(OPEN));
+    await fillValid(user, "2027-01-23");
+    await user.click(screen.getByRole("button", { name: "무료 실전 진단 신청하기" }));
+    await wait(RESPONSE_WAIT_MS);
+    // 응답을 받지 못했다는 문구가 뜬 뒤 다시 누른다. 요청 순서: 1 = 앞 POST, 2 = 다시 보낸 POST
+    await user.click(screen.getByRole("button", { name: "무료 실전 진단 신청하기" }));
+    expect(fake.fetchMock).toHaveBeenCalledTimes(3);
+
+    await fake.respond(1, failed(409, "SESSION_FULL", "자리 다 참 문구"));
+
+    expect(option("1월 23일").textContent).toBe("1월 23일 (토) · 마감");
+    expect(cards().getByText("30명 신청 · 마감")).toBeTruthy();
+    expect(getCalls()).toHaveLength(2);
   });
 
   test("SESSION_FULL을 또 받아도 GET은 더 부르지 않는다(모두 두 번)", async () => {
