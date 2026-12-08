@@ -168,6 +168,33 @@ describe("칸별 오류 표시", () => {
     expect(screen.getByText("서버가 본 이름 오류")).toBeTruthy();
     expect(screen.getByLabelText("이름").getAttribute("aria-invalid")).toBe("true");
   });
+  test("서버가 칸 오류를 보내면 첫 번째 틀린 칸으로 초점을 옮기고, 그 칸은 오류 문구와 이어져 있다(4-2)", async () => {
+    const user = setup();
+    await fillValid(user);
+    await user.click(submitButton());
+    expect(document.activeElement).toBe(submitButton());
+    // 순서는 칸 순서를 따른다. 서버가 회차를 먼저 적어 보내도 이메일이 먼저다.
+    await respond(
+      0,
+      failed(400, "VALIDATION_FAILED", "적은 내용을 다시 확인해 주세요.", {
+        sessionId: "서버가 본 회차 오류",
+        email: "서버가 본 이메일 오류",
+      }),
+    );
+
+    const email = screen.getByLabelText("이메일");
+    expect(document.activeElement).toBe(email);
+    const described = email.getAttribute("aria-describedby")!.split(" ").map((id) => document.getElementById(id)?.textContent);
+    expect(described.join(" ")).toContain("서버가 본 이메일 오류");
+  });
+
+  test("칸 오류가 없는 서버 오류는 초점을 옮기지 않는다", async () => {
+    const user = setup();
+    await fillValid(user);
+    await user.click(submitButton());
+    await respond(0, failed(409, "DUPLICATE_APPLICATION", "중복 문구"));
+    expect(document.activeElement).toBe(submitButton());
+  });
 });
 
 describe("보내는 중", () => {
