@@ -35,7 +35,7 @@
 |---|---|---|
 | 이벤트 구성 | 1월 토요일 세 번, 회차마다 30명, 신청 기간 2026-12-01~2027-01-06 | 예비 고3의 겨울방학 안에 끝나고, 평가하는 분이 페이지를 볼 때도 신청 기간이 열려 있게 잡았습니다. 날짜와 정원은 모두 지어낸 설정이고 페이지 아래에 그렇게 밝혔습니다([D1](./docs/decisions.md#d1-%EC%9D%B4%EB%B2%A4%ED%8A%B8-%EC%98%88%EB%B9%84-%EA%B3%A03-1%EC%9B%94-%EA%B2%A8%EC%9A%B8%EB%B0%A9%ED%95%99-%EB%B9%84%EB%AC%B8%ED%95%99-%EC%8B%A4%EC%A0%84-%EC%A7%84%EB%8B%A8-%EB%AC%B4%EB%A3%8C-%EC%8B%A0%EC%B2%AD-12-03), [D23](./docs/decisions.md#d23-%ED%9A%8C%EC%B0%A8-%EC%A0%95%EC%9B%90-%EC%8B%A0%EC%B2%AD-%EA%B8%B0%EA%B0%84-1%EC%9B%94-%ED%86%A0%EC%9A%94%EC%9D%BC-%EC%84%B8-%EB%B2%88-%ED%9A%8C%EC%B0%A8%EB%A7%88%EB%8B%A4-30%EB%AA%85-12-0101-06-12-04-%EC%82%AC%EC%9A%A9%EC%9E%90-%EA%B2%B0%EC%A0%95)) |
 | 첫 화면 메시지 | "새 학년이 되기 전, 80분 실전으로 내 비문학 읽기를 점검해요" | 정답을 맞혔는지가 아니라 정답의 근거 문단을 실제로 읽었는지를 앞세웁니다([D12](./docs/decisions.md#d12-%EC%B2%AB-%ED%99%94%EB%A9%B4-%EB%AC%B8%EA%B5%AC-%EA%B3%A03-%EB%90%98%EA%B8%B0-%EC%A0%84-80%EB%B6%84-%EC%8B%A4%EC%A0%84%EC%9C%BC%EB%A1%9C-%EB%82%B4-%EC%9D%BD%EA%B8%B0%EB%A5%BC-%EC%A0%90%EA%B2%80%ED%95%B4%EC%9A%94-12-04-%EC%82%AC%EC%9A%A9%EC%9E%90-%EA%B2%B0%EC%A0%95), [D73](./docs/decisions.md#d73-%EC%B2%AB-%ED%99%94%EB%A9%B4-%ED%81%B0-%EC%A0%9C%EB%AA%A9-%EC%83%88-%ED%95%99%EB%85%84%EC%9D%B4-%EB%90%98%EA%B8%B0-%EC%A0%84-80%EB%B6%84-%EC%8B%A4%EC%A0%84%EC%9C%BC%EB%A1%9C-%EB%82%B4-%EB%B9%84%EB%AC%B8%ED%95%99-%EC%9D%BD%EA%B8%B0%EB%A5%BC-%EC%A0%90%EA%B2%80%ED%95%B4%EC%9A%94-12-08-%EC%82%AC%EC%9A%A9%EC%9E%90-%EA%B2%B0%EC%A0%95)) |
-| 구역 순서 | 공감, 예시 리포트, 진행 방식, 일정, 신청 폼, 자주 묻는 질문 | 무엇을 받는지 먼저 보여 주고 신청을 받습니다. 회사 앱 캡처나 실제 기출 지문 대신 지어낸 예시 리포트를 코드로 그렸습니다([design-landing.md](./docs/design-landing.md) 3장) |
+| 구역 순서 | 첫 화면, 공감, 예시 리포트, 진행 방식, 일정, 신청 폼, 자주 묻는 질문, 바닥글(머리글 아래 여덟 구역) | 무엇을 받는지 먼저 보여 주고 신청을 받습니다. 회사 앱 캡처나 실제 기출 지문 대신 지어낸 예시 리포트를 코드로 그렸습니다([design-landing.md](./docs/design-landing.md) 3장) |
 | 신청 받는 방식 | Route Handler (`POST /api/applications`) | 주소, 요청 형식, 상태 코드가 드러나야 API로 설명하고 테스트할 수 있습니다. Server Action은 주소가 없고 결과가 함수 반환값입니다([D2](./docs/decisions.md#d2-%EC%8B%A0%EC%B2%AD-%EB%B0%9B%EB%8A%94-%EB%B0%A9%EC%8B%9D-route-handler-post-apiapplications-12-04)) |
 | 입력값 검사 | Zod 하나를 화면과 서버가 함께 씀 | 같은 규칙을 두 번 적지 않습니다([D3](./docs/decisions.md#d3-%EC%9E%85%EB%A0%A5%EA%B0%92-%EA%B2%80%EC%82%AC-zod-%ED%8F%BC-%EB%9D%BC%EC%9D%B4%EB%B8%8C%EB%9F%AC%EB%A6%AC%EB%8A%94-%EC%93%B0%EC%A7%80-%EC%95%8A%EC%9D%8C-12-03)) |
 | 스타일 | Tailwind CSS v4 | 반응형과 호버, 포커스 상태를 한 자리에서 다룰 수 있고, 색과 여백을 이름 붙인 값으로 묶어 일관성을 지킵니다([D4](./docs/decisions.md#d4-%EC%8A%A4%ED%83%80%EC%9D%BC-tailwind-css-v4-12-04)) |
@@ -169,7 +169,7 @@ npm run build      # 운영용 빌드
 
 ```
 app/
-├── page.tsx                 # 랜딩페이지 (구역 여덟 개를 차례로 그림)
+├── page.tsx                 # 랜딩페이지 (머리글과 구역 여덟 개를 차례로 그림)
 ├── cancel/page.tsx          # 신청 취소 화면
 ├── api/
 │   ├── applications/route.ts         # POST 신청
