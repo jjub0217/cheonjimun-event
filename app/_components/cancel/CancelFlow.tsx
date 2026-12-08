@@ -164,7 +164,7 @@ export function CancelFlow() {
         <p className="mb-8 text-body-m text-ink-muted">{cancelledLabel} 회차 신청을 취소했어요.</p>
         <div className="mb-8 rounded-l bg-surface-band p-6">
           <p className="text-body-s">
-            신청 기간(2027년 1월 6일)까지는 <strong className="font-bold">같은 이메일로 다시 신청할 수 있어요.</strong>
+            2027년 1월 6일까지는 <strong className="font-bold">같은 이메일 주소로 다시 신청할 수 있어요.</strong>
             <br />
             <span className="text-ink-muted">다시 신청하면 새 신청 번호가 나와요.</span>
           </p>
@@ -236,7 +236,7 @@ export function CancelFlow() {
         </p>
 
         <p className="mt-8 text-caption text-ink-muted">
-          앞 화면에서 적은 값을 그대로 보여 드려요. 번호나 이메일이 틀렸다면 신청 취소하기를 누른 뒤에 알려 드려요.
+          앞 화면에서 입력한 내용을 그대로 보여 드려요. 신청 번호나 이메일 주소가 틀렸다면 &quot;신청 취소하기&quot;를 누른 뒤에 알려 드려요.
         </p>
       </>
     );
@@ -248,7 +248,7 @@ export function CancelFlow() {
         신청 취소
       </h1>
       <p className="mb-9 text-body-m text-ink-muted">
-        신청 완료 화면에 나온 신청 번호와 신청할 때 적은 이메일을 넣어 주세요. 둘 다 맞아야 취소할 수 있어요.
+        신청 완료 화면에 나온 신청 번호와 신청할 때 적은 이메일 주소를 입력해 주세요. 두 정보가 모두 일치해야 취소할 수 있어요.
       </p>
 
       <form noValidate onSubmit={next} className="flex flex-col gap-6">

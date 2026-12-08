@@ -37,7 +37,7 @@ describe("신청 완료 화면", () => {
   test("신청 번호와 번호 안내, 취소 안내와 /cancel 링크를 보여 준다", () => {
     expect(screen.getByText(ID)).toBeTruthy();
     expect(screen.getByText("1월 23일 (토) 오전 10시 회차로 신청했어요.")).toBeTruthy();
-    expect(screen.getByText(/이 번호가 있어야 신청을 취소할 수 있어요/)).toBeTruthy();
+    expect(screen.getByText(/신청을 취소할 때 이 번호가 필요해요/)).toBeTruthy();
     expect(screen.getByRole("heading", { name: "취소하려면" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "신청 취소 화면 열기" }).getAttribute("href")).toBe("/cancel");
   });

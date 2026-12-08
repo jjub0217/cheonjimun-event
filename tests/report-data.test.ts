@@ -29,7 +29,7 @@ describe("리포트 미리보기 예시 숫자", () => {
   });
 
   it("판정 글자는 읽음 여부와 정답 여부를 함께 적는다", () => {
-    expect(questionStatus({ label: "", read: false, correct: true })).toBe("근거 안 읽음 · 정답");
-    expect(questionStatus({ label: "", read: true, correct: false })).toBe("근거 읽음 · 오답");
+    expect(questionStatus({ label: "", read: false, correct: true })).toBe("근거 문단 안 읽음 · 정답");
+    expect(questionStatus({ label: "", read: true, correct: false })).toBe("근거 문단 읽음 · 오답");
   });
 });

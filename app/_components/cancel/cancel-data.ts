@@ -63,7 +63,7 @@ export function cancelPeriodNotice(period: PeriodStatus): CancelPeriodNotice | n
       title: "신청 기간이 끝났어요",
       text:
         "1월 진단 신청은 2027년 1월 6일에 마감했어요. 지금은 취소도 받지 않아요. " +
-        "이미 신청한 회차는 그대로예요. 회차 날짜에 천지문 앱에서 진단을 진행해 주세요.",
+        "이미 신청한 회차는 바뀌지 않아요. 신청한 날짜에 천지문 앱에서 진단을 받아 주세요.",
     };
   }
   if (period === "notStarted") {

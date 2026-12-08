@@ -36,5 +36,5 @@ export function barPercent(seconds: number, all: readonly Paragraph[]): number {
 }
 
 export function questionStatus(q: Question): string {
-  return `${q.read ? "근거 읽음" : "근거 안 읽음"} · ${q.correct ? "정답" : "오답"}`;
+  return `${q.read ? "근거 문단 읽음" : "근거 문단 안 읽음"} · ${q.correct ? "정답" : "오답"}`;
 }
