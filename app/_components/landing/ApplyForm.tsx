@@ -32,6 +32,7 @@ type Values = {
   isAge14OrOver: boolean;
   agreedToPrivacy: boolean;
   agreedToMarketing: boolean;
+  agreedToAdvertising: boolean;
 };
 
 const EMPTY: Values = {
@@ -42,6 +43,7 @@ const EMPTY: Values = {
   isAge14OrOver: false,
   agreedToPrivacy: false,
   agreedToMarketing: false,
+  agreedToAdvertising: false,
 };
 
 // 틀린 칸으로 초점을 옮길 때의 순서
@@ -53,6 +55,7 @@ const FIELD_ORDER: (keyof Values)[] = [
   "isAge14OrOver",
   "agreedToPrivacy",
   "agreedToMarketing",
+  "agreedToAdvertising",
 ];
 
 // idle: 누를 수 있음, sending: 응답을 기다리는 중, blocked: APPLICATION_CLOSED로 못 누름(D65)
@@ -317,15 +320,50 @@ export function ApplyForm({
             />
           </div>
           <div className="border-t border-line-band pt-4">
+            {/* 선택 동의는 둘로 나눈다. 개인정보 동의와 광고 수신 동의는 따로 받고, 서로 묶지 않는다.
+                광고 수신 동의는 받는 사람이 그것임을 알 수 있게 보내는 방법과 내용을 적는다(D80, 12-08 사용자 결정). */}
             <CheckField
               name="agreedToMarketing"
-              label="(선택) 혜택과 소식 메일 받기"
-              description="동의하지 않아도 신청할 수 있습니다."
+              label="(선택) 마케팅 목적 개인정보 수집·이용에 동의합니다"
+              detailsLabel="마케팅 목적 개인정보 수집·이용 동의 내용 보기"
+              description={
+                <>
+                  수집 항목: 이름, 이메일
+                  <br />
+                  목적: 천지문 이벤트와 학습 소식 안내
+                  <br />
+                  보관 기간: 2027년 2월 28일까지
+                  <br />
+                  동의를 거부할 수 있습니다. 동의하지 않아도 신청할 수 있습니다.
+                </>
+              }
               checked={values.agreedToMarketing}
               error={fieldErrors.agreedToMarketing}
               onChange={(checked) => update("agreedToMarketing", checked)}
               inputRef={(element) => {
                 fieldRefs.current.agreedToMarketing = element;
+              }}
+            />
+          </div>
+          <div className="border-t border-line-band pt-4">
+            <CheckField
+              name="agreedToAdvertising"
+              label="(선택) 천지문의 광고성 정보 수신에 동의합니다"
+              detailsLabel="광고성 정보 수신 동의 내용 보기"
+              description={
+                <>
+                  보내는 방법: 이메일
+                  <br />
+                  내용: 천지문 이벤트와 학습 소식
+                  <br />
+                  동의하지 않아도 신청할 수 있습니다.
+                </>
+              }
+              checked={values.agreedToAdvertising}
+              error={fieldErrors.agreedToAdvertising}
+              onChange={(checked) => update("agreedToAdvertising", checked)}
+              inputRef={(element) => {
+                fieldRefs.current.agreedToAdvertising = element;
               }}
             />
           </div>

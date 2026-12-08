@@ -79,7 +79,7 @@ async function fillValid(user: ReturnType<typeof userEvent.setup>, sessionId = "
   await user.selectOptions(screen.getByLabelText("학년"), "high2");
   await user.selectOptions(sessionSelect(), sessionId);
   await user.click(screen.getByRole("checkbox", { name: /만 14세 이상입니다/ }));
-  await user.click(screen.getByRole("checkbox", { name: /개인정보/ }));
+  await user.click(screen.getByRole("checkbox", { name: "(필수) 개인정보 수집·이용에 동의합니다" }));
 }
 
 describe("응답 읽기(readSeats)", () => {

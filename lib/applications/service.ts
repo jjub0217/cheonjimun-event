@@ -65,6 +65,7 @@ export function createApplicationService({ repository, now, prefilledSeats = {} 
         grade: input.grade,
         sessionId: input.sessionId,
         agreedToMarketing: input.agreedToMarketing,
+        agreedToAdvertising: input.agreedToAdvertising,
         createdAt,
         cancelledAt: null,
       };
