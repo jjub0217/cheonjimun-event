@@ -82,7 +82,9 @@ export function CheckField({
             aria-controls={descriptionId}
             aria-label={detailsLabel}
             onClick={() => setOpen((value) => !value)}
-            className="absolute -top-3 -right-3 flex size-11 items-center justify-center rounded-s text-ink-muted"
+            // 마우스를 올리면 버튼 자리(44px)에만 옅은 보라 원을 깔고 화살표를 진하게 한다(12-09 사용자 결정).
+            // 줄 전체는 바꾸지 않는다(칸 이름은 체크를 바꾼다). 화살표 방향은 열림 상태만 나타내므로 호버에서 돌리지 않는다.
+            className="absolute -top-3 -right-3 flex size-11 items-center justify-center rounded-pill text-ink-muted transition-colors duration-(--motion-fast) ease-(--motion-ease) hover:bg-surface-soft hover:text-ink"
           >
             {/* 접혔을 때 오른쪽, 펼치면 아래를 가리킨다 */}
             <svg
